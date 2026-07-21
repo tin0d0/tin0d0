@@ -1,0 +1,5 @@
+/* Single source of truth for theme tokens lives in @tin0d0/ui.
+   App-specific overrides go below this import — never duplicate the
+   token block. Want a different brand color? Edit @tin0d0/ui/globals.css
+   and every app gets it. */
+@import '@tin0d0/ui/globals.css';

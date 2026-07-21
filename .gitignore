@@ -1,0 +1,83 @@
+# Monorepo
+apps/*/credentials.json
+apps/*/build
+packages/*/build
+
+dist/*
+dist
+
+# Turborepo
+.turbo
+
+# Expo
+.expo
+__generated__
+web-build
+
+# macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# Environment files
+.env
+.env.*
+!.env.example
+.dev.vars
+!.dev.vars.example
+
+# Wrangler
+.wrangler
+
+# Node
+node_modules
+npm-debug.log
+yarn-error.log
+package-lock.json
+
+# Editors
+*~
+.*.swp
+.*.swo
+.*.swn
+.*.swm
+*.sublime-project
+*.sublime-workspace
+.history/
+
+# Xcode
+*.pbxuser
+!default.pbxuser
+*.xccheckout
+*.xcscmblueprint
+xcuserdata
+
+# Android Studio
+*.iml
+.gradle
+.idea/libraries
+.idea/workspace.xml
+.idea/gradle.xml
+.idea/misc.xml
+.idea/modules.xml
+.idea/vcs.xml
+
+# Build artifacts
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+# …but the apps/logs ingest Worker is real source, not a log directory.
+!apps/logs/
+
+*.tmp
+*.user
+*.userprefs
+*.pdb
+*.mdb
+*.opendb
+*.VC.db

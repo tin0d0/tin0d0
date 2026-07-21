@@ -1,0 +1,116 @@
+name: deploy
+
+on:
+    push:
+        branches: [main]
+        tags: ['v*']
+    workflow_dispatch:
+        inputs:
+            environment:
+                type: choice
+                options: [dev, prod]
+                default: dev
+
+# Only one deploy at a time per environment, and never abandon one in
+# flight (cancel-in-progress is wrong for deploys — half-deployed state
+# is worse than slightly delayed).
+concurrency:
+    group: deploy-${{ inputs.environment || 'prod' }}
+    cancel-in-progress: false
+
+env:
+    ENV: ${{ inputs.environment || 'prod' }}
+
+jobs:
+    install:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: pnpm/action-setup@v4
+              with: { version: 9.15.4 }
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            # Cache node_modules so downstream jobs don't re-install.
+            - uses: actions/cache/save@v4
+              with:
+                  path: |
+                      node_modules
+                      apps/*/node_modules
+                      packages/*/node_modules
+                  key: deploy-${{ github.sha }}
+
+    # Gateway MUST deploy before api — api binds to gateway's DO classes
+    # via script_name, and Cloudflare rejects the api deploy if the
+    # gateway script doesn't exist yet. The `needs:` chain below makes
+    # this ordering structural rather than convention.
+    gateway:
+        needs: install
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: pnpm/action-setup@v4
+              with: { version: 9.15.4 }
+            - uses: actions/setup-node@v4
+              with: { node-version: 22, cache: pnpm }
+            - uses: actions/cache/restore@v4
+              with:
+                  path: |
+                      node_modules
+                      apps/*/node_modules
+                      packages/*/node_modules
+                  key: deploy-${{ github.sha }}
+            - run: pnpm install --frozen-lockfile
+            - name: Deploy gateway
+              env:
+                  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+                  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+              run: pnpm --filter @tin0d0/gateway deploy:${{ env.ENV }}
+
+    api:
+        needs: gateway
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: pnpm/action-setup@v4
+              with: { version: 9.15.4 }
+            - uses: actions/setup-node@v4
+              with: { node-version: 22, cache: pnpm }
+            - uses: actions/cache/restore@v4
+              with:
+                  path: |
+                      node_modules
+                      apps/*/node_modules
+                      packages/*/node_modules
+                  key: deploy-${{ github.sha }}
+            - run: pnpm install --frozen-lockfile
+            - name: Deploy api
+              env:
+                  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+                  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+              run: pnpm --filter @tin0d0/api deploy:${{ env.ENV }}
+
+    edge:
+        needs: api
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: pnpm/action-setup@v4
+              with: { version: 9.15.4 }
+            - uses: actions/setup-node@v4
+              with: { node-version: 22, cache: pnpm }
+            - uses: actions/cache/restore@v4
+              with:
+                  path: |
+                      node_modules
+                      apps/*/node_modules
+                      packages/*/node_modules
+                  key: deploy-${{ github.sha }}
+            - run: pnpm install --frozen-lockfile
+            - name: Deploy edge
+              env:
+                  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+                  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+              run: pnpm --filter @tin0d0/edge deploy:${{ env.ENV }}

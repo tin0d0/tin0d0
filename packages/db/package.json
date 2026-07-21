@@ -1,0 +1,22 @@
+{
+    "name": "@tin0d0/db",
+    "version": "0.0.1",
+    "type": "module",
+    "scripts": {
+        "migrate:dev": "dotenv -e .env.development -- ley --require tsm",
+        "migrate:prod": "dotenv -e .env.production -- ley --require tsm"
+    },
+    "devDependencies": {
+        "@tin0d0/eslint-config": "workspace:*",
+        "@tin0d0/typescript-config": "workspace:*",
+        "@types/node": "^20.10.0",
+        "ley": "^0.8.1",
+        "tsm": "^2.3.0",
+        "typescript": "^5.3.2"
+    },
+    "dependencies": {
+        "dotenv": "^16.3.1",
+        "dotenv-cli": "^7.3.0",
+        "postgres": "^3.4.3"
+    }
+}

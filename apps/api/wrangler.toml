@@ -1,0 +1,84 @@
+name = "repo-api"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+# nodejs_compat lets the snowflake util in @tin0d0/common read process.pid /
+# process.env.WORKER_ID at module load. Workers itself never sees process,
+# so the shim is the only thing keeping that import alive.
+compatibility_flags = ["nodejs_compat"]
+
+[dev]
+port = 8787
+inspector_port = 9229
+
+# Cloudflare's native rate-limit binding. Two namespaces:
+#   AUTH_LIMITER — aggressive: 10 req / 60s per key, applied to /v1/auth/*
+#                  to slow brute-force on register + login.
+#   API_LIMITER  — looser: 120 req / 60s per key, applied as a global
+#                  default to authenticated routes.
+# `namespace_id` is an arbitrary integer that scopes counters per binding.
+[[unsafe.bindings]]
+name = "AUTH_LIMITER"
+type = "ratelimit"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
+[[unsafe.bindings]]
+name = "API_LIMITER"
+type = "ratelimit"
+namespace_id = "1002"
+simple = { limit = 120, period = 60 }
+
+# Cross-worker DO bindings. The DO classes live in apps/gateway; we
+# bind to them here so REST controllers can publish events to a
+# channel topic or a user's presence DO after a successful DB write.
+# `script_name` MUST match the gateway's wrangler.toml `name`.
+[[durable_objects.bindings]]
+name = "CHANNEL_TOPIC"
+class_name = "ChannelTopic"
+script_name = "repo-gateway"
+
+[[durable_objects.bindings]]
+name = "USER_PRESENCE"
+class_name = "UserPresence"
+script_name = "repo-gateway"
+
+[vars]
+SENTRY_RELEASE = "dev"
+ENVIRONMENT = "development"
+
+# Local dev secrets live in .dev.vars (git-ignored). Production secrets are
+# pushed via `wrangler secret put DATABASE_URL --env prod`, never committed.
+
+[env.dev]
+name = "repo-api-dev"
+
+[env.dev.vars]
+SENTRY_RELEASE = "dev"
+ENVIRONMENT = "development"
+
+[[env.dev.durable_objects.bindings]]
+name = "CHANNEL_TOPIC"
+class_name = "ChannelTopic"
+script_name = "repo-gateway-dev"
+
+[[env.dev.durable_objects.bindings]]
+name = "USER_PRESENCE"
+class_name = "UserPresence"
+script_name = "repo-gateway-dev"
+
+[env.prod]
+name = "repo-api-prod"
+
+[env.prod.vars]
+SENTRY_RELEASE = "prod"
+ENVIRONMENT = "production"
+
+[[env.prod.durable_objects.bindings]]
+name = "CHANNEL_TOPIC"
+class_name = "ChannelTopic"
+script_name = "repo-gateway-prod"
+
+[[env.prod.durable_objects.bindings]]
+name = "USER_PRESENCE"
+class_name = "UserPresence"
+script_name = "repo-gateway-prod"

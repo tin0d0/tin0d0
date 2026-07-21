@@ -1,0 +1,24 @@
+{
+    "private": true,
+    "name": "@tin0d0/monorepo",
+    "scripts": {
+        "dev": "turbo dev --concurrency 20",
+        "dev:mobile": "turbo dev --filter=\"{./apps/mobile}...\"",
+        "build": "turbo build",
+        "build:mobile": "turbo build --filter=\"...{./apps/mobile}\"",
+        "lint": "turbo lint",
+        "test": "turbo test",
+        "format": "prettier --write .",
+        "deploy:dev": "pnpm --filter @tin0d0/gateway deploy:dev && pnpm --filter @tin0d0/api deploy:dev && pnpm --filter @tin0d0/edge deploy:dev",
+        "deploy:prod": "pnpm --filter @tin0d0/gateway deploy:prod && pnpm --filter @tin0d0/api deploy:prod && pnpm --filter @tin0d0/edge deploy:prod"
+    },
+    "devDependencies": {
+        "@commitlint/cli": "^20.5.0",
+        "@commitlint/config-conventional": "^20.5.0",
+        "lefthook": "^2.1.6",
+        "prettier": "^3.4.2",
+        "turbo": "^2.3.3",
+        "typescript": "^5.8.3"
+    },
+    "packageManager": "pnpm@9.15.4"
+}

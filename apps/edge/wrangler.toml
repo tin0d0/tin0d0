@@ -1,0 +1,35 @@
+name = "repo-edge"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+
+# This worker only sees apex traffic — api.* never hits here because it's
+# routed by DNS straight to apps/api. So the rule set is just:
+#   /app, /app/*  →  SPA static origin
+#   *             →  apps/web (Next.js)
+
+# Distinct dev ports so this worker can run alongside apps/api under
+# `turbo dev` without colliding on 8787 / 9229.
+[dev]
+port = 8788
+inspector_port = 9230
+
+[vars]
+SPA_ORIGIN = "https://repo-spa.example.com"
+WEB_ORIGIN = "https://repo-web.example.com"
+
+[env.dev]
+name = "repo-edge-dev"
+
+[env.dev.vars]
+SPA_ORIGIN = "https://repo-spa-dev.example.com"
+WEB_ORIGIN = "https://repo-web-dev.example.com"
+
+[env.prod]
+name = "repo-edge-prod"
+
+[env.prod.vars]
+SPA_ORIGIN = "https://repo-spa.example.com"
+WEB_ORIGIN = "https://repo-web.example.com"
+
+# Production wires up routes via the Cloudflare dashboard or:
+#   wrangler deploy --env prod --routes example.com/*

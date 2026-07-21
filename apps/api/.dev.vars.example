@@ -1,0 +1,18 @@
+# Local dev secrets — copy to .dev.vars (git-ignored). Wrangler loads these
+# into c.env when running `wrangler dev`. Anything in [vars] in wrangler.toml
+# is the public, committed counterpart.
+
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/repo_dev
+CLIENT_URL=http://localhost:5173
+
+# 32+ chars. Generate with: openssl rand -hex 32
+TOKEN_SECRET=replace-me-with-32-or-more-random-bytes-please
+
+SENTRY_DSN=
+
+# Mailer — leave RESEND_API_KEY blank in dev; mailerService logs to
+# console instead of sending. MAIL_FROM is the verified sender.
+RESEND_API_KEY=
+MAIL_FROM=noreply@example.com
+
+WORKER_ID=1

@@ -1,0 +1,41 @@
+name: ci
+
+on:
+    pull_request:
+    push:
+        branches: [main]
+
+# Cancel in-flight runs of the same workflow on the same branch when a new
+# push lands — saves CI minutes and keeps the queue honest.
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    check:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: pnpm/action-setup@v4
+              with:
+                  version: 9.15.4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: pnpm
+
+            - name: Install
+              run: pnpm install --frozen-lockfile
+
+            # turbo runs each task with proper deps and caches; failure on
+            # any one task fails CI. Add `test` here once Vitest lands.
+            - name: Lint
+              run: pnpm turbo lint
+
+            - name: Typecheck
+              run: pnpm turbo typecheck
+
+            - name: Build
+              run: pnpm turbo build
