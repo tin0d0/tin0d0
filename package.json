@@ -2,15 +2,12 @@
     "private": true,
     "name": "@tin0d0/monorepo",
     "scripts": {
-        "dev": "turbo dev --concurrency 20",
-        "dev:mobile": "turbo dev --filter=\"{./apps/mobile}...\"",
+        "dev": "turbo dev",
         "build": "turbo build",
-        "build:mobile": "turbo build --filter=\"...{./apps/mobile}\"",
         "lint": "turbo lint",
+        "typecheck": "turbo typecheck",
         "test": "turbo test",
-        "format": "prettier --write .",
-        "deploy:dev": "pnpm --filter @tin0d0/gateway deploy:dev && pnpm --filter @tin0d0/api deploy:dev && pnpm --filter @tin0d0/edge deploy:dev",
-        "deploy:prod": "pnpm --filter @tin0d0/gateway deploy:prod && pnpm --filter @tin0d0/api deploy:prod && pnpm --filter @tin0d0/edge deploy:prod"
+        "format": "prettier --write ."
     },
     "devDependencies": {
         "@commitlint/cli": "^20.5.0",

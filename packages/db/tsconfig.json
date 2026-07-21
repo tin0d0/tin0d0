@@ -1,9 +1,0 @@
-{
-    "extends": "@tin0d0/typescript-config/base.json",
-    "compilerOptions": {
-        "outDir": "dist",
-        "baseUrl": "."
-    },
-    "include": ["src"],
-    "exclude": ["node_modules", "dist"]
-}

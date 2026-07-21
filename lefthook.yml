@@ -5,12 +5,6 @@ pre-commit:
         # Running eslint from the repo root fails because there's no root
         # config — and adding one would apply across all packages, which
         # may want intentionally different rule sets.
-        - name: eslint apps/app
-          glob: 'apps/app/**/*.{ts,tsx}'
-          root: 'apps/app/'
-          run: pnpm exec eslint --fix {staged_files}
-          stage_fixed: true
-
         - name: prettier
           glob: '*.{js,ts,jsx,tsx,json,md,yml,yaml}'
           run: pnpm exec prettier --write {staged_files}
