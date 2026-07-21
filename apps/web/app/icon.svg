@@ -1,0 +1,18 @@
+<!-- Banded planet, drawn from the poster palette in content/types.ts:
+     paper ground, coral disc, apricot and red bands. Bands are clipped
+     to the disc rather than drawn as arcs so the shape survives being
+     scaled to 16px — at that size an arc's taper disappears and the
+     stripe reads as a smudge. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+    <defs>
+        <clipPath id="disc">
+            <circle cx="16" cy="16" r="11" />
+        </clipPath>
+    </defs>
+    <rect width="32" height="32" fill="#f9e9cb" />
+    <circle cx="16" cy="16" r="11" fill="#f37d59" />
+    <g clip-path="url(#disc)">
+        <rect x="4" y="12.4" width="24" height="3.6" fill="#faca78" />
+        <rect x="4" y="19.8" width="24" height="2.2" fill="#dd5341" />
+    </g>
+</svg>

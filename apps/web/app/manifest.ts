@@ -8,8 +8,16 @@ const manifest = (): MetadataRoute.Manifest => ({
     description: site.description,
     start_url: '/',
     display: 'standalone',
-    background_color: '#05060b',
-    theme_color: '#05060b',
+    // Paper and ink, not the near-black these defaulted to — the splash
+    // screen is the first frame of the site and has to be the same
+    // poster. Raw hex for the same reason content/types.ts is: the
+    // manifest is JSON and cannot read a CSS token.
+    background_color: '#f9e9cb',
+    theme_color: '#f9e9cb',
+    icons: [
+        { src: '/icon.svg', type: 'image/svg+xml', sizes: 'any' },
+        { src: '/apple-icon.png', type: 'image/png', sizes: '180x180' },
+    ],
 });
 
 export default manifest;
