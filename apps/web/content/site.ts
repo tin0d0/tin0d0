@@ -2,7 +2,7 @@
    values, never the components that read them. */
 
 export const site = {
-    url: 'https://tinodore.io',
+    url: 'https://tin0d0.com',
     // The handle, not the legal name — it is what the navbar, the
     // watermark, the page titles and the copyright line all render.
     name: 'tin0d0',

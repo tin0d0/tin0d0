@@ -1,6 +1,6 @@
 # Personal site — `apps/web`
 
-Rules for the Next.js site at `tinodore.io`. The root `CLAUDE.md` conventions
+Rules for the Next.js site at `tin0d0.com`. The root `CLAUDE.md` conventions
 still apply. This file is the source of truth for the site's design language —
 follow it for every new page, section, or component so the site stays one
 system.

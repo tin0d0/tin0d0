@@ -6,7 +6,7 @@
 
 I make things and put them on the internet.
 
-<a href="https://tinodore.io"><img alt="tinodore.io" src="https://img.shields.io/badge/tinodore.io-f37d59?style=flat-square&logoColor=3b2318" /></a>
+<a href="https://tin0d0.com"><img alt="tin0d0.com" src="https://img.shields.io/badge/tin0d0.com-f37d59?style=flat-square&logoColor=3b2318" /></a>
 <a href="https://github.com/tin0d0"><img alt="GitHub" src="https://img.shields.io/badge/@tin0d0-faca78?style=flat-square&logo=github&logoColor=3b2318" /></a>
 <a href="https://x.com/tin0d0"><img alt="X" src="https://img.shields.io/badge/@tin0d0-68c7c1?style=flat-square&logo=x&logoColor=3b2318" /></a>
 <a href="https://tiktok.com/@tin0d0"><img alt="TikTok" src="https://img.shields.io/badge/@tin0d0-dd5341?style=flat-square&logo=tiktok&logoColor=f9e9cb" /></a>
@@ -88,7 +88,7 @@ tokens first, arbitrary values when the design earns it
 
 <br />
 
-This is both my profile README and the source of [tinodore.io](https://tinodore.io) —
+This is both my profile README and the source of [tin0d0.com](https://tin0d0.com) —
 the site the shelf above is drawn from. The constellation is not decoration; it
 is generated from the same `star: { x, y }` coordinates the live site renders.
 
