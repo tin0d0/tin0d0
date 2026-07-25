@@ -10,6 +10,8 @@ import {
     radialTicks,
     sampleCubic,
 } from '@/components/draw/diagram';
+import { MagneticDots } from '@/components/draw/magnetic-dots';
+import { OrbitDot } from '@/components/draw/orbit-dot';
 
 /* The hero mark: an orbital field seen at a shallow angle, with one long
    trajectory falling into it.
@@ -142,17 +144,14 @@ export const Orbit = ({
             {/* The trajectory, drawn before the rings so the rings sit on
                 top of it where they cross. */}
             <g className="text-hair">
-                {TRAIL.map(([x, y], index) => (
-                    <motion.circle
-                        key={index}
-                        cx={x}
-                        cy={y}
-                        r={0.7 + (index / TRAIL.length) * 1.1}
-                        fill="currentColor"
-                        fillOpacity="var(--hair-structure)"
-                        {...fade(0.5 + index * 0.012)}
-                    />
-                ))}
+                {/* The trail is a magnetic field: the dots scatter
+                    away from the cursor and spring home. */}
+                <MagneticDots
+                    points={TRAIL}
+                    r={(index) => 0.7 + (index / TRAIL.length) * 1.1}
+                    reach={110}
+                    strength={20}
+                />
                 <motion.polyline
                     className="hair-structure stroke-scaled"
                     points={TRAIL_TAIL.map(([x, y]) => `${x},${y}`).join(' ')}
@@ -237,49 +236,7 @@ export const Orbit = ({
                 />
             </g>
 
-            <OrbitDot reduced={Boolean(reduced)} />
+            <OrbitDot cx={CX} cy={CY} />
         </Diagram>
     );
 };
-
-/* The one accent mark in the hero, and now the only thing on the page
-   that never stops moving: a body actually in orbit around the core.
-
-   The rotation lives on a wrapping <g> rather than on the dot, so the
-   dot itself stays a plain circle at a fixed radius and the transform
-   does the orbiting. `transform-box: view-box` is what makes
-   `transform-origin` accept viewBox coordinates — without it the origin
-   resolves against the element's own tiny bounding box and the dot spins
-   on the spot instead of going round.
-
-   This replaced a drag-and-spring-back toy. The two could not coexist:
-   dragging inside a continuously rotating frame means the drag offset is
-   applied in a frame that is itself turning, so the dot fights the
-   pointer. An orbit that is always running beats an easter egg most
-   people never found.
-
-   `motion-safe:` carries the reduced-motion contract — the dot simply
-   parks at its resting point on the ring. */
-const OrbitDot = ({ reduced }: { reduced: boolean }) => (
-    <g
-        className="motion-safe:animate-[tin-drift_16s_linear_infinite]"
-        style={{
-            transformBox: 'view-box',
-            transformOrigin: `${CX}px ${CY}px`,
-        }}
-    >
-        <motion.circle
-            cx={CX + CORE_R}
-            cy={CY}
-            r="4.5"
-            className="fill-blue"
-            {...(reduced
-                ? {}
-                : {
-                      initial: { opacity: 0, scale: 0 },
-                      animate: { opacity: 1, scale: 1 },
-                      transition: { delay: 1.5, duration: 0.5, ease: EASE },
-                  })}
-        />
-    </g>
-);
