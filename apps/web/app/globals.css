@@ -434,6 +434,26 @@
     .diagram :is(path, circle, ellipse, line, rect, polyline) {
         vector-effect: non-scaling-stroke;
     }
+
+    /* Opt OUT of the above, for any outline whose draw-on is driven by
+       `stroke-dasharray` in user units.
+
+       `non-scaling-stroke` renders the stroke in SCREEN space, and that
+       includes the dash pattern — so a dasharray computed from the
+       shape's geometry (1022.76 user units for the rx=224 ellipse) gets
+       read as 1022.76 *pixels*, while the ellipse is 1163px around once
+       the viewBox is scaled up. The dash falls 12% short and the ring
+       never closes. Dotted rings are immune: a repeating pattern has no
+       start or end to fall short of.
+
+       Turning the effect off makes dash units match the geometry the
+       length was computed from. The stroke then scales, which is
+       harmless here — every framing of these diagrams lands between
+       about 0.7x and 1.14x, so a 0.75 stroke still renders as a
+       hairline. */
+    .diagram .stroke-scaled {
+        vector-effect: none;
+    }
 }
 
 /* The presence dot. Slow enough to read as a heartbeat rather than a

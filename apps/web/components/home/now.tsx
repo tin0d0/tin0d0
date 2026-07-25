@@ -25,9 +25,45 @@ const RowList = ({ rows }: { rows: readonly Row[] }) => (
         {rows.map((row) => (
             <li
                 key={row.what}
-                className="group flex items-baseline gap-4 border-t border-hair/12 py-4 last:border-b"
+                className="border-t border-hair/12 last:border-b"
             >
-                {/* One left column, holding either a date or a mark.
+                <RowBody row={row} />
+            </li>
+        ))}
+    </ul>
+);
+
+/* A row is an anchor when it has somewhere to go and a plain div when it
+   does not, rather than an anchor with a dead href. Both render the same
+   children, so the two paths cannot drift apart. */
+const RowBody = ({ row }: { row: Row }) => {
+    const className =
+        'group relative flex w-full items-baseline gap-4 py-4 text-left transition-colors duration-200';
+
+    if (!row.href)
+        return (
+            <div className={className}>
+                <RowInner row={row} />
+            </div>
+        );
+
+    return (
+        <a
+            href={row.href}
+            target="_blank"
+            rel="noreferrer"
+            className={className}
+        >
+            <RowInner row={row} linked />
+        </a>
+    );
+};
+
+const RowInner = ({ row, linked = false }: { row: Row; linked?: boolean }) => (
+    <>
+        {linked && <span aria-hidden className="tick" />}
+
+        {/* One left column, holding either a date or a mark.
                     `now` rows have years and `previously` rows have
                     logos, so the two never collide — and giving them the
                     same slot keeps every row on one grid instead of
@@ -35,7 +71,7 @@ const RowList = ({ rows }: { rows: readonly Row[] }) => (
 
                     Fixed width even when empty, so a row with neither
                     still lines up. */}
-                {/* `self-center` is load-bearing on the logo rows.
+        {/* `self-center` is load-bearing on the logo rows.
 
                     The row is `items-baseline`, which is right for a
                     date: the cell holds text, so its baseline lines up
@@ -46,27 +82,56 @@ const RowList = ({ rows }: { rows: readonly Row[] }) => (
                     the logo visibly above centre. Opting those rows out
                     of baseline alignment is the fix; centring the whole
                     row instead would break the date/name baseline. */}
+        <span
+            className={`flex h-7 w-16 shrink-0 items-center ${
+                row.logo ? 'self-center' : ''
+            }`}
+        >
+            {row.logo ? (
+                <Logo file={row.logo} name={row.what} />
+            ) : (
+                <span className="type-label text-dim">{row.when}</span>
+            )}
+        </span>
+
+        {/* The name shifts and grows an arrow on hover, matching the
+            project rows exactly — a linked row should announce itself
+            the same way everywhere on the site. Unlinked rows get
+            neither, so the affordance stays honest. */}
+        <span className="flex shrink-0 items-center gap-1.5 text-[15px]">
+            <span
+                className={
+                    linked
+                        ? 'transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] group-hover:translate-x-1'
+                        : undefined
+                }
+            >
+                {/* A long name gets a short form on phones, where the
+                    row would otherwise wrap or crush the role. */}
+                {row.shortWhat ? (
+                    <>
+                        <span className="sm:hidden">{row.shortWhat}</span>
+                        <span className="hidden sm:inline">{row.what}</span>
+                    </>
+                ) : (
+                    row.what
+                )}
+            </span>
+            {linked && (
                 <span
-                    className={`flex h-7 w-16 shrink-0 items-center ${
-                        row.logo ? 'self-center' : ''
-                    }`}
+                    aria-hidden
+                    className="-translate-x-2 text-[13px] text-blue opacity-0 transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] group-hover:translate-x-0 group-hover:opacity-100"
                 >
-                    {row.logo ? (
-                        <Logo file={row.logo} name={row.what} />
-                    ) : (
-                        <span className="type-label text-dim">{row.when}</span>
-                    )}
+                    ↗
                 </span>
+            )}
+        </span>
 
-                <span className="shrink-0 text-[15px]">{row.what}</span>
-
-                <span aria-hidden className="leader" />
-                <span className="type-label shrink-0 text-dim transition-colors duration-300 group-hover:text-type">
-                    {row.role}
-                </span>
-            </li>
-        ))}
-    </ul>
+        <span aria-hidden className="leader" />
+        <span className="type-label shrink-0 text-dim transition-colors duration-300 group-hover:text-type">
+            {row.role}
+        </span>
+    </>
 );
 
 /* Optical sizing.

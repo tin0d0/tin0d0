@@ -6,6 +6,10 @@
    never invent a title or a date to fill the column. */
 export type Row = {
     what: string;
+    /** Shown below `sm` when `what` is too long for a phone row. */
+    shortWhat?: string;
+    /** Makes the row a link out. Omit and it renders as plain text. */
+    href?: string;
     role?: string;
     when?: string;
     /** Filename in public/logos. Rendered as a CSS mask filled with
@@ -45,6 +49,7 @@ export const now: readonly Row[] = [
     // a row shows one or the other. Drop `logo` and the year comes back.
     {
         what: 'demotek',
+        href: 'https://demotek.com',
         role: 'founder & ceo',
         when: '2026',
         logo: 'demotek.png',
@@ -54,10 +59,22 @@ export const now: readonly Row[] = [
 /* TODO(tino): add the years. The roles are yours; the dates are still
    blank, and the column renders empty rather than guessing. */
 export const previous: readonly Row[] = [
-    { what: 'google', role: 'software engineer', logo: 'google.svg' },
-    { what: 'nasa', role: 'software engineer', logo: 'nasa.png' },
+    {
+        what: 'google',
+        href: 'https://google.com',
+        role: 'software engineer',
+        logo: 'google.svg',
+    },
+    {
+        what: 'nasa',
+        href: 'https://nasa.gov',
+        role: 'software engineer',
+        logo: 'nasa.png',
+    },
     {
         what: 'michigan state university',
+        shortWhat: 'mich state uni',
+        href: 'https://msu.edu',
         role: 'comp sci & astronomy',
         logo: 'michigan-state.png',
     },

@@ -40,14 +40,8 @@ const RINGS: Ring[] = [
     { rx: 112, ry: 43, tilt: -10, tier: 'scaffold', dash: '7 7' },
 ];
 
-/* A ring that carries its own dot pattern cannot also be drawn on: the
-   draw-on IS a dash pattern, and one `stroke-dasharray` cannot be both.
-   So dotted rings fade in and keep their dots, solid rings draw. Both
-   settle complete, which is the only part that is non-negotiable. */
 const CORE_R = 26;
 const CORE_LEN = circleLength(CORE_R);
-const TRAIL_LEN_OF = (points: readonly [number, number][]) =>
-    polylineLength(points);
 
 // The collar around the core, and the sparse marks outside everything —
 // the two details that make it read as measured rather than drawn.
@@ -66,7 +60,7 @@ const TRAIL = sampleCubic(
     0.62,
 );
 const TRAIL_TAIL = TRAIL.slice(28);
-const TRAIL_LEN = TRAIL_LEN_OF(TRAIL_TAIL);
+const TRAIL_LEN = polylineLength(TRAIL_TAIL);
 
 export const Orbit = ({
     className,
@@ -146,7 +140,7 @@ export const Orbit = ({
                     />
                 ))}
                 <motion.polyline
-                    className="hair-structure"
+                    className="hair-structure stroke-scaled"
                     points={TRAIL_TAIL.map(([x, y]) => `${x},${y}`).join(' ')}
                     strokeWidth="0.9"
                     strokeLinecap="round"
@@ -190,7 +184,7 @@ export const Orbit = ({
                 return (
                     <motion.ellipse
                         key={index}
-                        className={`hair-${ring.tier}`}
+                        className={`hair-${ring.tier} ${ring.dash ? '' : 'stroke-scaled'}`}
                         cx={CX}
                         cy={CY}
                         rx={ring.rx}
@@ -219,7 +213,7 @@ export const Orbit = ({
                     />
                 ))}
                 <motion.circle
-                    className="hair-anchor"
+                    className="hair-anchor stroke-scaled"
                     cx={CX}
                     cy={CY}
                     r={CORE_R}
@@ -234,38 +228,44 @@ export const Orbit = ({
     );
 };
 
-/* The one accent mark in the hero, and the site's only toy.
+/* The one accent mark in the hero, and now the only thing on the page
+   that never stops moving: a body actually in orbit around the core.
 
-   Drag it and it springs back to where it belongs. `dragSnapToOrigin`
-   does the returning; the spring is deliberately underdamped so it
-   overshoots once — a dot that eases back looks like a bug being
-   corrected, one that overshoots looks like it is on a tether.
+   The rotation lives on a wrapping <g> rather than on the dot, so the
+   dot itself stays a plain circle at a fixed radius and the transform
+   does the orbiting. `transform-box: view-box` is what makes
+   `transform-origin` accept viewBox coordinates — without it the origin
+   resolves against the element's own tiny bounding box and the dot spins
+   on the spot instead of going round.
 
-   Not focusable and not announced: it is decoration, and there is
-   nothing here a keyboard user is missing. */
-const OrbitDot = ({ reduced }: { reduced: boolean }) => {
-    if (reduced) {
-        return <circle cx={CX + 26} cy={CY} r="4.5" className="fill-blue" />;
-    }
+   This replaced a drag-and-spring-back toy. The two could not coexist:
+   dragging inside a continuously rotating frame means the drag offset is
+   applied in a frame that is itself turning, so the dot fights the
+   pointer. An orbit that is always running beats an easter egg most
+   people never found.
 
-    return (
+   `motion-safe:` carries the reduced-motion contract — the dot simply
+   parks at its resting point on the ring. */
+const OrbitDot = ({ reduced }: { reduced: boolean }) => (
+    <g
+        className="motion-safe:animate-[tin-drift_16s_linear_infinite]"
+        style={{
+            transformBox: 'view-box',
+            transformOrigin: `${CX}px ${CY}px`,
+        }}
+    >
         <motion.circle
-            cx={CX + 26}
+            cx={CX + CORE_R}
             cy={CY}
             r="4.5"
-            className="fill-blue cursor-grab active:cursor-grabbing"
-            drag
-            dragSnapToOrigin
-            dragMomentum={false}
-            dragElastic={0.9}
-            whileDrag={{ scale: 1.6 }}
-            dragTransition={{
-                bounceStiffness: 260,
-                bounceDamping: 13,
-            }}
-            initial={{ opacity: 0, scale: 0 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 1.5, duration: 0.5, ease: EASE }}
+            className="fill-blue"
+            {...(reduced
+                ? {}
+                : {
+                      initial: { opacity: 0, scale: 0 },
+                      animate: { opacity: 1, scale: 1 },
+                      transition: { delay: 1.5, duration: 0.5, ease: EASE },
+                  })}
         />
-    );
-};
+    </g>
+);
