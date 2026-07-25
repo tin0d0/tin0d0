@@ -1,72 +1,72 @@
-/* The tools section. `orbit` picks which ring a tool rides — 0 is the
-   inner (close, used daily) ring, 1 the outer. */
+/* What I reach for. Ordered by how much of the hard part it does, not
+   alphabetically and not by how often it gets typed — the first four
+   are the ones that say what kind of engineer this is. */
 
 export type Tool = {
     name: string;
     kind: string;
     note: string;
-    orbit: 0 | 1;
 };
 
 export const tools: readonly Tool[] = [
     {
-        name: 'TypeScript',
-        kind: 'Language',
-        note: 'Strict, no any, most days.',
-        orbit: 0,
+        name: 'crdts',
+        kind: 'distributed state',
+        note: 'two people edit the same thing offline and it still converges. no server gets to be the referee.',
     },
     {
-        name: 'C++',
-        kind: 'Language',
-        note: 'When it has to be fast and close to the metal.',
-        orbit: 0,
+        name: 'webrtc',
+        kind: 'transport',
+        note: 'peer to peer, ice and turn, and audio that gets quieter as you walk away.',
     },
     {
-        name: 'Rust',
-        kind: 'Language',
-        note: 'When it has to be fast and I want to sleep at night.',
-        orbit: 0,
+        name: 'durable objects',
+        kind: 'runtime',
+        note: 'stateful edge. the socket outlives the request, and the state is still there when you come back.',
     },
     {
-        name: 'Python',
-        kind: 'Language',
-        note: 'Scripts, data, anything I want working in ten minutes.',
-        orbit: 0,
+        name: 'typescript',
+        kind: 'language',
+        note: 'strict, no any, most days.',
     },
     {
-        name: 'React',
-        kind: 'Interface',
-        note: 'With as little state as I can get away with.',
-        orbit: 1,
+        name: 'rust',
+        kind: 'language',
+        note: 'when it has to be fast and i want to sleep at night.',
     },
     {
-        name: 'Cloudflare',
-        kind: 'Runtime',
-        note: 'Workers everywhere. No cold starts, global by default.',
-        orbit: 1,
+        name: 'c++',
+        kind: 'language',
+        note: 'when it has to be fast and close to the metal.',
     },
     {
-        name: 'Postgres',
-        kind: 'Data',
-        note: 'No ORM. The SQL is the interesting part.',
-        orbit: 1,
+        name: 'postgres',
+        kind: 'data',
+        note: 'no orm. the sql is the interesting part.',
     },
     {
-        name: 'Redis',
-        kind: 'Data',
-        note: 'Caches, queues, and anything that should not touch disk.',
-        orbit: 1,
+        name: 'kafka',
+        kind: 'data',
+        note: 'when events need a log rather than a delivery.',
     },
     {
-        name: 'Kafka',
-        kind: 'Data',
-        note: 'When events need a log rather than a delivery.',
-        orbit: 1,
+        name: 'redis',
+        kind: 'data',
+        note: 'caches, queues, and anything that should not touch disk.',
     },
     {
-        name: 'Tailwind',
-        kind: 'Styling',
-        note: 'Tokens first, arbitrary values when the design earns it.',
-        orbit: 1,
+        name: 'cloudflare',
+        kind: 'runtime',
+        note: 'workers everywhere. no cold starts, global by default.',
     },
-] as const;
+    {
+        name: 'react',
+        kind: 'interface',
+        note: 'with as little state as i can get away with.',
+    },
+    {
+        name: 'python',
+        kind: 'language',
+        note: 'scripts, data, anything i want working in ten minutes.',
+    },
+];

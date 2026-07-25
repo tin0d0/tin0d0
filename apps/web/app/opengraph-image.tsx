@@ -1,130 +1,98 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
-
 import { ImageResponse } from 'next/og';
 
 import { site } from '@/content/site';
 
-export const alt = `${site.name} — ${site.role}`;
+export const alt = `${site.name} — ${site.tagline}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-// Deterministic pseudo-random so the card is byte-identical between
-// builds — a card that reshuffles on every deploy busts every social
-// cache for no reason.
-const lcg = (seed: number) => () => {
-    seed = (seed * 1664525 + 1013904223) % 4294967296;
-    return seed / 4294967296;
-};
+/* The social card: the convergence drawing, the wordmark, the line.
 
-const BANDS = ['#f37d59', '#dd5341', '#68c7c1', '#764838', '#faca78'] as const;
+   Satori (which renders this) implements a subset of CSS and cannot
+   stroke inline SVG children — it lays out flex boxes and rasterises
+   text. So the drawing is handed over as a complete `<img>` whose src is
+   a data URI, which goes to resvg instead and strokes correctly. That
+   indirection is the whole trick, and it is why the geometry is a
+   template string here rather than JSX.
 
-const MOTIF = {
-    width: 1200,
-    height: 400,
-    band: 44,
-    pitch: 56,
-    innerRadius: 50,
-    cornerX: 292,
-    cornerY: 344,
-} as const;
+   No fonts are loaded. Satori falls back to its bundled sans, which is
+   close enough at this size and saves shipping a TTF in the repo purely
+   to render one image. */
 
-const OVERSHOOT = 200;
+const FOCUS_X = 520;
+const FOCUS_Y = 260;
+const INBOUND_COUNT = 14;
+const OUTBOUND_COUNT = 5;
 
-// The real <Stripes> geometry, not an approximation of it. Satori cannot
-// stroke an SVG element in the JSX tree, but it renders an <img> whose
-// src is an SVG data URI through resvg — so the motif is built as real
-// stroked arcs and handed over as an image. Same radius derivation as
-// components/sky/stripes.tsx: band i's corner sits one pitch up-and-right
-// of band i-1's, so its radius is one pitch smaller and every arc shares
-// a centre. Diverge from that and the gaps pinch through the turn.
-const stripesDataUri = (): string => {
-    const { width, height, band, pitch, innerRadius, cornerX, cornerY } = MOTIF;
-    const paths = BANDS.map((color, i) => {
-        const x = cornerX + i * pitch;
-        const y = cornerY - i * pitch;
-        const r = innerRadius + (BANDS.length - 1 - i) * pitch;
-        const d = `M ${width + OVERSHOOT} ${y} L ${x + r} ${y} A ${r} ${r} 0 0 1 ${x} ${y - r} L ${x} ${-OVERSHOOT}`;
-        return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${band}" />`;
+const drawing = () => {
+    const inbound = Array.from({ length: INBOUND_COUNT }, (_, index) => {
+        const y = 34 + (index / (INBOUND_COUNT - 1)) * 452;
+        return `<path d="M 16 ${y} C 214 ${y}, 392 ${FOCUS_Y}, ${FOCUS_X} ${FOCUS_Y}" stroke="#16150f" stroke-opacity="0.4" stroke-width="1" fill="none"/><circle cx="16" cy="${y}" r="2.6" fill="#16150f" fill-opacity="0.4"/>`;
     }).join('');
 
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">${paths}</svg>`;
-    return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
+    const outbound = Array.from({ length: OUTBOUND_COUNT }, (_, index) => {
+        const y = FOCUS_Y + (index - (OUTBOUND_COUNT - 1) / 2) * 55;
+        return `<path d="M ${FOCUS_X} ${FOCUS_Y} C 624 ${FOCUS_Y}, 700 ${y}, 830 ${y} L 1168 ${y}" stroke="#16150f" stroke-opacity="0.55" stroke-width="1.1" fill="none"/><circle cx="1168" cy="${y}" r="4" fill="#16150f" fill-opacity="0.8"/>`;
+    }).join('');
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520">
+        <circle cx="${FOCUS_X}" cy="${FOCUS_Y}" r="210" stroke="#16150f" stroke-opacity="0.09" stroke-width="1" fill="none"/>
+        <line x1="${FOCUS_X}" y1="6" x2="${FOCUS_X}" y2="514" stroke="#16150f" stroke-opacity="0.09" stroke-width="1"/>
+        ${inbound}${outbound}
+        <line x1="${FOCUS_X}" y1="${FOCUS_Y - 34}" x2="${FOCUS_X}" y2="${FOCUS_Y + 34}" stroke="#16150f" stroke-opacity="0.85" stroke-width="3"/>
+        <circle cx="${FOCUS_X + 6}" cy="${FOCUS_Y}" r="5" fill="#2b6ef5"/>
+    </svg>`;
+
+    return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 };
 
-const OpengraphImage = async () => {
-    // next/font only ever emits woff2 and Satori cannot parse it, so the
-    // display cut is vendored as a static TTF instance. Read at build
-    // time rather than fetched, so a build never depends on the network.
-    const archivo = await readFile(
-        join(process.cwd(), 'app/fonts/archivo-extrabold-semiexpanded.ttf'),
-    );
-    const random = lcg(20260721);
-
-    return new ImageResponse(
+const Image = () =>
+    new ImageResponse(
         <div
             style={{
                 width: '100%',
                 height: '100%',
                 display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'flex-end',
                 position: 'relative',
-                background: '#f9e9cb',
+                background: '#f1eee7',
             }}
         >
             <img
-                src={stripesDataUri()}
-                width={MOTIF.width}
-                height={MOTIF.height}
-                style={{ position: 'absolute', left: 0, top: 0 }}
+                src={drawing()}
+                width={1200}
+                height={520}
+                style={{ position: 'absolute', top: 40, left: 0 }}
             />
-
-            {/* A few paper specks, so the sheet is not flat. */}
-            {Array.from({ length: 90 }, (_, i) => (
-                <div
-                    key={`speck-${i}`}
-                    style={{
-                        position: 'absolute',
-                        left: `${random() * 100}%`,
-                        top: `${random() * 100}%`,
-                        width: 3,
-                        height: 3,
-                        borderRadius: 3,
-                        background: '#764838',
-                        opacity: 0.1 + random() * 0.12,
-                    }}
-                />
-            ))}
-
             <div
                 style={{
+                    position: 'absolute',
+                    bottom: 56,
+                    left: 64,
                     display: 'flex',
-                    position: 'relative',
-                    fontFamily: 'Archivo',
-                    fontSize: 262,
-                    letterSpacing: -7,
-                    textTransform: 'uppercase',
-                    color: '#3b2318',
-                    lineHeight: 1,
-                    padding: '0 64px 26px',
+                    flexDirection: 'column',
                 }}
             >
-                {site.wordmark}
+                <div
+                    style={{
+                        fontSize: 92,
+                        letterSpacing: -4,
+                        color: '#16150f',
+                    }}
+                >
+                    {site.wordmark}
+                </div>
+                <div
+                    style={{
+                        marginTop: 6,
+                        fontSize: 30,
+                        color: '#8a877e',
+                    }}
+                >
+                    {site.tagline}
+                </div>
             </div>
         </div>,
-        {
-            ...size,
-            fonts: [
-                {
-                    name: 'Archivo',
-                    data: archivo,
-                    weight: 800,
-                    style: 'normal',
-                },
-            ],
-        },
+        size,
     );
-};
 
-export default OpengraphImage;
+export default Image;

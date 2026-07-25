@@ -1,36 +1,47 @@
 import type { Metadata, Viewport } from 'next';
-import { Archivo, JetBrains_Mono } from 'next/font/google';
+import {
+    Geist_Mono,
+    Instrument_Sans,
+    Instrument_Serif,
+} from 'next/font/google';
 import type { ReactNode } from 'react';
 
 import { site } from '@/content/site';
+import { THEME_SCRIPT } from '@/lib/theme';
 import './globals.css';
 
-// Archivo carries both axes we need: weight for the heavy poster
-// headlines and WIDTH for the extended cut that makes them read as 1970s
-// print rather than as a UI font. Body copy is the same family at normal
-// width, so the whole page is one voice.
-const archivo = Archivo({
+// Three families, one job each. Instrument Sans and Serif are the same
+// foundry and are drawn to sit together, which is why the italic can
+// carry a whole line without looking pasted in from another site.
+const instrumentSans = Instrument_Sans({
     subsets: ['latin'],
     display: 'swap',
-    axes: ['wdth'],
-    variable: '--font-archivo',
+    variable: '--font-instrument-sans',
 });
 
-// The only second face, and only ever at small sizes: designations,
-// readouts, coordinates. Data should look like data.
-const jetbrainsMono = JetBrains_Mono({
+// Italic only, and only for the lines that matter — the hero sentence,
+// project taglines, the copy confirmation. Never a paragraph.
+const instrumentSerif = Instrument_Serif({
+    subsets: ['latin'],
+    weight: '400',
+    style: ['normal', 'italic'],
+    display: 'swap',
+    variable: '--font-instrument-serif',
+});
+
+// Every number on the site: the clock, the counts, the load time. Set
+// tabular so a ticking digit never reflows the line it sits on.
+const geistMono = Geist_Mono({
     subsets: ['latin'],
     display: 'swap',
-    variable: '--font-jetbrains-mono',
+    variable: '--font-geist-mono',
 });
-
-const TITLE = `${site.name} — ${site.tagline}`;
 
 export const metadata: Metadata = {
     metadataBase: new URL(site.url),
     title: {
-        default: TITLE,
-        template: `%s | ${site.name}`,
+        default: `${site.name} — ${site.tagline}`,
+        template: `%s · ${site.name}`,
     },
     description: site.description,
     applicationName: site.name,
@@ -43,13 +54,13 @@ export const metadata: Metadata = {
         type: 'website',
         url: site.url,
         siteName: site.name,
-        title: TITLE,
+        title: `${site.name} — ${site.tagline}`,
         description: site.description,
         locale: 'en_US',
     },
     twitter: {
         card: 'summary_large_image',
-        title: TITLE,
+        title: `${site.name} — ${site.tagline}`,
         description: site.description,
     },
     robots: {
@@ -66,19 +77,30 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-    // The cream, so the mobile browser chrome matches the page.
-    themeColor: '#f9e9cb',
+    // Two grounds now, so the browser chrome has to be told about both
+    // or it stays cream-coloured against an ink page.
+    themeColor: [
+        { media: '(prefers-color-scheme: light)', color: '#f1eee7' },
+        { media: '(prefers-color-scheme: dark)', color: '#0e0f12' },
+    ],
     width: 'device-width',
     initialScale: 1,
 };
 
-// The palette is pinned in `.solar` and there is no theme toggle, so no
-// theme-init script has to run before paint.
+// `suppressHydrationWarning` on <html> is required, not optional: the
+// theme script below stamps a class onto it before React ever runs, so
+// server and client markup are guaranteed to differ by exactly that
+// class. Suppressing here is scoped to this one element.
 const RootLayout = ({ children }: { children: ReactNode }) => (
-    <html lang="en" className={`${archivo.variable} ${jetbrainsMono.variable}`}>
-        <body className="bg-[#f9e9cb] text-[#3b2318] antialiased">
-            {children}
-        </body>
+    <html
+        lang="en"
+        suppressHydrationWarning
+        className={`${instrumentSans.variable} ${instrumentSerif.variable} ${geistMono.variable}`}
+    >
+        <head>
+            <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        </head>
+        <body>{children}</body>
     </html>
 );
 

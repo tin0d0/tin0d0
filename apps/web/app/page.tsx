@@ -1,59 +1,54 @@
-import { Constellation } from '@/components/home/constellation';
+import { Hello } from '@/components/home/hello';
 import { Hero } from '@/components/home/hero';
-import { Instrumentation } from '@/components/home/instrumentation';
-import { Origin } from '@/components/home/origin';
-import { StatusStrip } from '@/components/home/status-strip';
-import { SkyShell } from '@/components/sky/shell';
+import { Now } from '@/components/home/now';
+import { Things } from '@/components/home/things';
+import { Tools } from '@/components/home/tools';
+import { Shell } from '@/components/shell';
 import { projects } from '@/content/projects';
 import { site } from '@/content/site';
 import { socials } from '@/content/socials';
 
-const personLd = {
+// Person + WebSite, so anything reading the page structurally gets the
+// same facts the copy states.
+const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: site.name,
-    url: site.url,
-    email: `mailto:${site.email}`,
-    jobTitle: site.role,
-    description: site.description,
-    sameAs: socials.map((social) => social.href),
-    knowsAbout: ['TypeScript', 'React', 'Cloudflare Workers', 'Postgres'],
+    '@graph': [
+        {
+            '@type': 'Person',
+            '@id': `${site.url}#person`,
+            name: site.name,
+            url: site.url,
+            email: `mailto:${site.email}`,
+            jobTitle: site.role,
+            description: site.description,
+            sameAs: socials.map((social) => social.href),
+            knowsAbout: projects.map((project) => project.name),
+        },
+        {
+            '@type': 'WebSite',
+            '@id': `${site.url}#website`,
+            url: site.url,
+            name: site.name,
+            description: site.description,
+            publisher: { '@id': `${site.url}#person` },
+        },
+    ],
 };
 
-const siteLd = {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: site.name,
-    url: site.url,
-    description: site.description,
-    hasPart: projects.map((project) => ({
-        '@type': 'CreativeWork',
-        name: project.name,
-        description: project.tagline,
-        url: `${site.url}/work/${project.slug}`,
-    })),
-};
-
-const HomePage = () => (
+const Home = () => (
     <>
         <script
             type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }}
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(siteLd) }}
-        />
-        {/* The hero owns its own top spacing so the planet limb can fill
-            the viewport — no shell padding above it. */}
-        <SkyShell padded={false}>
+        <Shell>
             <Hero />
-            <StatusStrip />
-            <Origin />
-            <Constellation />
-            <Instrumentation />
-        </SkyShell>
+            <Now />
+            <Things />
+            <Tools />
+            <Hello />
+        </Shell>
     </>
 );
 
-export default HomePage;
+export default Home;
