@@ -35,7 +35,22 @@ const RowList = ({ rows }: { rows: readonly Row[] }) => (
 
                     Fixed width even when empty, so a row with neither
                     still lines up. */}
-                <span className="flex h-7 w-16 shrink-0 items-center">
+                {/* `self-center` is load-bearing on the logo rows.
+
+                    The row is `items-baseline`, which is right for a
+                    date: the cell holds text, so its baseline lines up
+                    with the name beside it. A cell holding only a mask
+                    has no text and therefore no real baseline, so the
+                    browser synthesises one from the box's BOTTOM edge
+                    and aligns that to the row's baseline — which lifts
+                    the logo visibly above centre. Opting those rows out
+                    of baseline alignment is the fix; centring the whole
+                    row instead would break the date/name baseline. */}
+                <span
+                    className={`flex h-7 w-16 shrink-0 items-center ${
+                        row.logo ? 'self-center' : ''
+                    }`}
+                >
                     {row.logo ? (
                         <Logo file={row.logo} name={row.what} />
                     ) : (
@@ -81,7 +96,11 @@ const RowList = ({ rows }: { rows: readonly Row[] }) => (
    problem.) */
 const LOGO_HEIGHT: Record<string, string> = {
     'google.svg': 'h-[22px]',
-    'michigan-state.png': 'h-[22px]',
+    // Like NASA's, the helmet's bounding box is taller than the shape
+    // that reads as the logo — the crest sweeps up and the plume tail
+    // sweeps down, so the body sits in the middle of a lot of air. The
+    // G is a dense, near-square glyph and holds its size at 22.
+    'michigan-state.png': 'h-[24px]',
     'nasa.png': 'h-[24px]',
 };
 

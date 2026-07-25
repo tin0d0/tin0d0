@@ -11,13 +11,26 @@ import { site } from '@/content/site';
    edge reads as a page torn out of something bigger. */
 export const Hero = () => (
     <section className="relative pt-32 pb-28 sm:pt-40 sm:pb-36">
-        {/* Sits behind the type, ignores the container's width, and is
-            hidden on small screens where there is no room to the side —
-            on a phone the drawing would end up underneath the words
-            rather than beside them. */}
+        {/* Sits behind the type and is hidden on small screens, where
+            there is no room to the side — on a phone the drawing would
+            land underneath the words rather than beside them, so that
+            case gets its own framing further down.
+
+            Big, and fully on screen. Those two are in tension and the
+            resolution is to grow LEFT rather than right: the drawing is
+            anchored to the container's right edge and extends back
+            underneath the copy, instead of hanging past the viewport.
+
+            An earlier version hung ~350px beyond the container, and
+            `overflow-x: clip` on <html> sliced the outer tick collar
+            clean off, so the rings stopped being rings. The rule for any
+            future offset: the right edge must stay inside the viewport
+            at EVERY breakpoint. The bleeds below are sized against the
+            centring margin `max-w-5xl` leaves at each width — 160px at
+            xl, 288px at 2xl — so they always have room. */}
         <div
             aria-hidden
-            className="pointer-events-none absolute top-1/2 -right-[22rem] hidden w-[64rem] -translate-y-1/2 lg:block xl:-right-64"
+            className="pointer-events-none absolute top-1/2 right-0 hidden w-[60rem] -translate-y-1/2 lg:block xl:-right-28 xl:w-[70rem] 2xl:-right-40 2xl:w-[76rem]"
         >
             <Orbit className="h-auto w-full" />
         </div>
