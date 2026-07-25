@@ -9,9 +9,16 @@ export type Row = {
     role?: string;
     when?: string;
     /** Filename in public/logos. Rendered as a CSS mask filled with
-     *  currentColor, so any source SVG becomes a monochrome silhouette
+     *  currentColor, so any source image becomes a monochrome silhouette
      *  that inverts with the ground for free — see `.logo-mask`.
-     *  Omit it and the row is just type, which is a fine row. */
+     *
+     *  SVG or PNG both work: an alpha-mode mask reads only the alpha
+     *  channel, so a transparent-backed PNG masks exactly as well as a
+     *  vector and keeps its interior holes. Omit it and the row is just
+     *  type, which is a fine row.
+     *
+     *  A logo takes the place of the date in the left column, so a row
+     *  shows one or the other — never both. */
     logo?: string;
 };
 
@@ -36,22 +43,14 @@ export const now: readonly Row[] = [
     { what: 'detroit, michigan', role: 'still here', when: 'always' },
 ] as const;
 
-/* TODO(tino): fill in the titles and years for google and nasa. Left
-   blank deliberately — the row renders the name alone rather than a
-   made-up role, because a fabricated job title on a public site is a
-   much worse bug than a missing one.
-
-   TODO(tino): drop a monochrome michigan-state.svg into public/logos and
-   add `logo: 'michigan-state.svg'` below. It is not in simple-icons —
-   university marks rarely are — and I am not hand-drawing someone
-   else's trademark. Prefer the wordmark or the helmet over the seal:
-   the mask flattens everything to one silhouette, so fine interior
-   detail is lost either way. */
+/* TODO(tino): add the years. The roles are yours; the dates are still
+   blank, and the column renders empty rather than guessing. */
 export const previous: readonly Row[] = [
-    { what: 'google', logo: 'google.svg' },
-    { what: 'nasa', logo: 'nasa.svg' },
+    { what: 'google', role: 'software engineer', logo: 'google.svg' },
+    { what: 'nasa', role: 'software engineer', logo: 'nasa.svg' },
     {
         what: 'michigan state university',
-        role: 'computer science & astronomy',
+        role: 'comp sci & astronomy',
+        logo: 'michigan-state.png',
     },
 ] as const;
