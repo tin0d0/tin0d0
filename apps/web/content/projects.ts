@@ -83,7 +83,7 @@ export const projects: readonly Project[] = [
         url: 'https://demotek.com',
         status: ProjectStatus.LIVE,
         curve: 1,
-        year: 2024,
+        year: 2026,
         role: 'founder & ceo',
         stack: [
             'typescript',
@@ -185,7 +185,7 @@ export const projects: readonly Project[] = [
         url: 'https://hummingbirds.farm',
         status: ProjectStatus.LIVE,
         curve: 4,
-        year: 2024,
+        year: 2025,
         role: 'design and build',
         stack: ['typescript', 'next.js', 'vercel'],
         links: [{ label: 'visit', href: 'https://hummingbirds.farm' }],

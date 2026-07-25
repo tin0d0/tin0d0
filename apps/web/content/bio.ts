@@ -39,7 +39,7 @@ export const bio = {
 
 export const now: readonly Row[] = [
     { what: 'local universe', role: 'founder & ceo', when: '2022' },
-    { what: 'demotek', role: 'founder & ceo', when: '2024' },
+    { what: 'demotek', role: 'founder & ceo', when: '2026' },
     { what: 'detroit, michigan', role: 'still here', when: 'always' },
 ] as const;
 
