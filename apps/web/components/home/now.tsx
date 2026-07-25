@@ -54,22 +54,43 @@ const RowList = ({ rows }: { rows: readonly Row[] }) => (
     </ul>
 );
 
+/* Optical sizing.
+
+   Marks in a uniform box do not look the same size, because
+   `mask-size: contain` fits the LONGEST side: NASA's worm is 3.6:1, so
+   it would fill the width and read as a thin smear, while Google's
+   near-square glyph would fill the height and read as a boulder. Equal
+   bounding boxes are not equal marks.
+
+   These heights are derived, not eyeballed. Each mark's ink coverage
+   and aspect were measured (google 0.39 at 0.97:1, helmet 0.52 at
+   0.86:1, worm 0.54 at 3.58:1), then sized so the INK AREA matches —
+   which is what the eye actually reads as "same size".
+
+   Pure equal-area alone puts the worm at 8px, which is too timid next
+   to an 18px glyph; pure equal-height puts it at 18px, which is far too
+   loud. These are the geometric mean of the two, the usual compromise
+   when a wordmark and a glyph have to sit in one lockup. */
+const LOGO_HEIGHT: Record<string, string> = {
+    'google.svg': 'h-[18px]',
+    'michigan-state.png': 'h-[17px]',
+    'nasa.svg': 'h-[12px]',
+};
+
 /* The mark stands in the date column, and the name still sits in the
    name column beside it — a logo alone is a recognition test for the
    reader and nothing at all for a screen reader, so it stays decorative
    and the text carries the meaning.
 
-   Wider than tall on purpose, and left-aligned in the cell. These marks
-   have wildly different aspect ratios — Google's glyph is square, the
-   helmet is upright, NASA's worm is about four to one — and
-   `mask-size: contain` fits the longest side, so a square box would
-   render the worm about five pixels tall. Sized to nearly fill the
-   column, a wordmark can use the width while a glyph stays centred. */
+   Left-aligned so every mark starts on the same edge as the dates
+   above them, and vertically centred by the cell. */
 const Logo = ({ file, name }: { file: string; name: string }) => (
     <span
         aria-hidden
         title={name}
-        className="logo-mask h-5 w-14 shrink-0 text-dim transition-colors duration-300 group-hover:text-type"
+        className={`logo-mask w-14 shrink-0 text-dim transition-colors duration-300 group-hover:text-type ${
+            LOGO_HEIGHT[file] ?? 'h-[18px]'
+        }`}
         style={{
             maskImage: `url(/logos/${file})`,
             WebkitMaskImage: `url(/logos/${file})`,
