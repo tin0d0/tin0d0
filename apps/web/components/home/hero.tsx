@@ -8,9 +8,16 @@ import { site } from '@/content/site';
    The orbit is deliberately allowed to bleed past the content column and
    off the viewport. A diagram that fits neatly inside the text column
    reads as an illustration slotted into a layout; one that runs off the
-   edge reads as a page torn out of something bigger. */
+   edge reads as a page torn out of something bigger.
+
+   The section's bottom padding is small below `lg` and large from `lg`
+   up, and that asymmetry is deliberate. At lg+ the orbit is absolutely
+   positioned, so it adds no height and the section needs its own room to
+   breathe. Below lg the orbit is an in-flow block, so the same padding
+   stacked underneath it and left ~176px of dead space before the next
+   section. */
 export const Hero = () => (
-    <section className="relative pt-32 pb-28 sm:pt-40 sm:pb-36">
+    <section className="relative pt-32 pb-4 sm:pt-40 sm:pb-6 lg:pb-36">
         {/* Sits behind the type, ignores the container's width, and is
             hidden on small screens where there is no room to the side —
             on a phone the drawing would end up underneath the words
@@ -53,7 +60,7 @@ export const Hero = () => (
             core reads at a useful size without costing 450px of screen. */}
         <div
             aria-hidden
-            className="pointer-events-none relative -mx-5 mt-14 h-56 sm:-mx-8 sm:h-72 lg:hidden"
+            className="pointer-events-none relative -mx-5 mt-10 h-56 sm:-mx-8 sm:h-72 lg:hidden"
         >
             <Orbit
                 className="absolute inset-0 h-full w-full"
