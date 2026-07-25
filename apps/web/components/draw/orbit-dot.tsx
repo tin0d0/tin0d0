@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-import { subscribe, wantsPhysics } from '@/lib/pointer';
+import { observeVisibility, subscribe, wantsPhysics } from '@/lib/pointer';
 
 /* The blue dot, in orbit, and throwable.
 
@@ -119,8 +119,15 @@ export const OrbitDot = ({ cx, cy }: { cx: number; cy: number }) => {
         handle.addEventListener('pointercancel', onUp);
 
         const history: number[][] = [];
+        const visible = { value: false };
+        const stopVisibility = observeVisibility(svg, visible);
+        let lastTransform = '';
 
         const stop = subscribe((dt) => {
+            // The other framing of this drawing is always mounted and
+            // `display: none` does not stop a rAF loop, so without this
+            // the page simulates two orbits forever and shows one.
+            if (!visible.value && !dragging) return;
             if (!dragging) {
                 // Radius is a damped spring toward R: this is the
                 // central force, and it is what re-captures a thrown dot
@@ -136,10 +143,13 @@ export const OrbitDot = ({ cx, cy }: { cx: number; cy: number }) => {
             }
             const x = cx + Math.cos(angle) * radius;
             const y = cy + Math.sin(angle) * radius;
-            node.setAttribute(
-                'transform',
-                `translate(${x.toFixed(2)} ${y.toFixed(2)})`,
-            );
+            // Only write when it actually moved. Re-setting an identical
+            // attribute still marks the element dirty for style.
+            const next = `translate(${x.toFixed(2)} ${y.toFixed(2)})`;
+            if (next !== lastTransform) {
+                node.setAttribute('transform', next);
+                lastTransform = next;
+            }
 
             /* The tether and the home orbit, shown only while you are
                pulling — the radius vector, so you can see how far out of
@@ -190,6 +200,7 @@ export const OrbitDot = ({ cx, cy }: { cx: number; cy: number }) => {
 
         return () => {
             stop();
+            stopVisibility();
             handle.removeEventListener('pointerdown', onDown);
             handle.removeEventListener('pointermove', onMove);
             handle.removeEventListener('pointerup', onUp);

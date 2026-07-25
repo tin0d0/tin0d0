@@ -65,6 +65,48 @@ export const subscribe = (tick: Tick): (() => void) => {
     };
 };
 
+/* Tracks whether an element is worth animating.
+
+   Both framings of the hero orbit are always mounted — one is
+   `hidden lg:block`, the other `lg:hidden` — and `display: none` does
+   NOT stop a requestAnimationFrame loop. Without this gate the page runs
+   two complete physics simulations at all times and throws half of the
+   work at a drawing nobody can see.
+
+   An IntersectionObserver covers both cases at once: a `display: none`
+   element never intersects, and neither does one scrolled off screen, so
+   the hero stops simulating entirely once you have scrolled past it. */
+export const observeVisibility = (
+    element: Element,
+    box: { value: boolean },
+): (() => void) => {
+    const observer = new IntersectionObserver(
+        (entries) => {
+            box.value = entries[entries.length - 1]?.isIntersecting ?? false;
+        },
+        // A little slack so the drawing is already live by the time it
+        // scrolls into view rather than starting cold on screen.
+        { rootMargin: '150px' },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+};
+
+/* Scroll and resize, for anything caching a geometry read.
+
+   `getScreenCTM()` forces a synchronous layout. Calling it every frame —
+   per effect, per instance — is one of the more reliable ways to make a
+   page feel heavy for no visible benefit. The matrix only changes when
+   the page scrolls or resizes, so cache it and invalidate here. */
+export const onLayoutChange = (callback: () => void): (() => void) => {
+    window.addEventListener('scroll', callback, { passive: true });
+    window.addEventListener('resize', callback, { passive: true });
+    return () => {
+        window.removeEventListener('scroll', callback);
+        window.removeEventListener('resize', callback);
+    };
+};
+
 /** Physics is for pointers that hover and users who want motion. Touch
  *  has no hover position to react to, and a spring is still motion. */
 export const wantsPhysics = (): boolean =>

@@ -2,7 +2,13 @@
 
 import { useEffect, useRef } from 'react';
 
-import { pointer, spring, subscribe, wantsPhysics } from '@/lib/pointer';
+import {
+    observeVisibility,
+    onLayoutChange,
+    pointer,
+    subscribe,
+    wantsPhysics,
+} from '@/lib/pointer';
 
 /* Dots that get out of the way.
 
@@ -10,17 +16,25 @@ import { pointer, spring, subscribe, wantsPhysics } from '@/lib/pointer';
    from it, falling off with distance, and springs home when the cursor
    leaves. Iron filings under a magnet.
 
-   Two things make this cheap enough to leave running:
+   Four things keep this from costing anything when nothing is happening,
+   and all four matter — an earlier version had none of them and ran two
+   full simulations forever, one of them on a `display: none` copy:
 
-   The cursor is converted into the SVG's own coordinate space ONCE per
-   frame via the inverse screen CTM, rather than converting every dot to
-   screen space. Both give the same answer; one is a single matrix
-   inverse per frame and the other is a matrix multiply per dot.
+   - VISIBILITY. Skipped entirely when the drawing is hidden or scrolled
+     away. `display: none` does not stop a rAF loop; an
+     IntersectionObserver is what actually knows.
+   - CACHED GEOMETRY. `getScreenCTM()` forces a synchronous layout, so
+     the inverse is computed once and refreshed only on scroll or resize
+     rather than sixty times a second.
+   - EARLY OUT. When every dot is home and the cursor is nowhere near,
+     the tick returns before touching the DOM at all.
+   - NO ALLOCATION. The spring is inlined over flat typed arrays; a
+     helper returning `[value, velocity]` would allocate eighty-four
+     arrays per frame per instance, which is pure garbage-collector food.
 
    Transforms are written straight to the elements rather than through
-   React state. Fifty dots re-rendering at 60fps would be five thousand
-   reconciliations a second to move some circles — the DOM is the right
-   place to keep this. */
+   React state — fifty dots re-rendering at 60fps would be five thousand
+   reconciliations a second to move some circles. */
 export const MagneticDots = ({
     points,
     r,
@@ -46,24 +60,45 @@ export const MagneticDots = ({
         if (!node || !svg) return;
 
         const circles = [...node.children] as SVGCircleElement[];
-        // Displacement and velocity per dot, kept outside React.
         const dx = new Float32Array(circles.length);
         const dy = new Float32Array(circles.length);
         const vx = new Float32Array(circles.length);
         const vy = new Float32Array(circles.length);
         const probe = svg.createSVGPoint();
 
-        return subscribe((dt) => {
-            const ctm = svg.getScreenCTM();
-            if (!ctm) return;
+        const visible = { value: false };
+        const stopVisibility = observeVisibility(svg, visible);
+
+        let inverse: DOMMatrix | null = null;
+        let geometryStale = true;
+        const stopLayout = onLayoutChange(() => {
+            geometryStale = true;
+        });
+
+        // Tracks whether anything is still moving, so a settled field
+        // with the cursor elsewhere costs one comparison per frame.
+        let active = false;
+
+        const stopTick = subscribe((dt) => {
+            if (!visible.value) return;
+            if (!active && !pointer.inside) return;
+
+            if (geometryStale) {
+                const matrix = svg.getScreenCTM();
+                inverse = matrix ? matrix.inverse() : null;
+                geometryStale = false;
+            }
+            if (!inverse) return;
+
             probe.x = pointer.x;
             probe.y = pointer.y;
-            const local = probe.matrixTransform(ctm.inverse());
+            const local = probe.matrixTransform(inverse);
 
-            let moving = false;
+            active = false;
             for (let i = 0; i < circles.length; i += 1) {
                 const point = points[i];
-                if (!point) continue;
+                const circle = circles[i];
+                if (!point || !circle) continue;
 
                 let tx = 0;
                 let ty = 0;
@@ -83,23 +118,45 @@ export const MagneticDots = ({
                     }
                 }
 
-                [dx[i], vx[i]] = spring(dx[i]!, vx[i]!, tx, dt, 150, 18);
-                [dy[i], vy[i]] = spring(dy[i]!, vy[i]!, ty, dt, 150, 18);
+                // Read into locals once: TypeScript cannot prove a typed
+                // array index is defined, and the repeated non-null
+                // assertions were noisier than the arithmetic.
+                const px = dx[i] ?? 0;
+                const py = dy[i] ?? 0;
+                const sx =
+                    (vx[i] ?? 0) + ((tx - px) * 150 - (vx[i] ?? 0) * 18) * dt;
+                const sy =
+                    (vy[i] ?? 0) + ((ty - py) * 150 - (vy[i] ?? 0) * 18) * dt;
+                const nx = px + sx * dt;
+                const ny = py + sy * dt;
+                vx[i] = sx;
+                vy[i] = sy;
+                dx[i] = nx;
+                dy[i] = ny;
 
-                if (Math.abs(dx[i]!) > 0.01 || Math.abs(dy[i]!) > 0.01) {
-                    moving = true;
-                    circles[i]!.setAttribute(
+                if (Math.abs(nx) > 0.02 || Math.abs(ny) > 0.02) {
+                    active = true;
+                    circle.setAttribute(
                         'transform',
-                        `translate(${dx[i]!.toFixed(2)} ${dy[i]!.toFixed(2)})`,
+                        `translate(${nx.toFixed(2)} ${ny.toFixed(2)})`,
                     );
-                } else if (circles[i]!.hasAttribute('transform')) {
-                    // Settled: drop the attribute entirely rather than
-                    // writing translate(0 0) forever.
-                    circles[i]!.removeAttribute('transform');
+                } else if (circle.hasAttribute('transform')) {
+                    // Settled: drop the attribute rather than writing
+                    // translate(0 0) forever.
+                    circle.removeAttribute('transform');
+                    dx[i] = 0;
+                    dy[i] = 0;
+                    vx[i] = 0;
+                    vy[i] = 0;
                 }
             }
-            return moving;
         });
+
+        return () => {
+            stopTick();
+            stopVisibility();
+            stopLayout();
+        };
     }, [points, reach, strength]);
 
     return (
