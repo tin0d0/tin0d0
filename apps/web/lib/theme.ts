@@ -15,13 +15,32 @@ export const readGround = (): Ground => {
     return document.documentElement.classList.contains('ink') ? 'ink' : 'paper';
 };
 
-export const writeGround = (ground: Ground) => {
+/** Swaps the scope class without recording a preference. Used when
+ *  following the system, which must not look like the visitor chose. */
+export const applyGround = (ground: Ground) => {
     const root = document.documentElement;
     root.classList.remove('paper', 'ink');
     root.classList.add(ground);
+};
+
+/** The visitor chose. Overrides the system from here on. */
+export const writeGround = (ground: Ground) => {
+    applyGround(ground);
     try {
         localStorage.setItem(THEME_KEY, ground);
     } catch {
         // Private mode. The toggle still works for this session.
+    }
+};
+
+/** Whether the visitor has ever overridden the system. Treats a
+ *  localStorage throw as "yes" so a browser that denies storage falls
+ *  back to leaving the ground alone rather than fighting the toggle. */
+export const hasStoredGround = (): boolean => {
+    try {
+        const stored = localStorage.getItem(THEME_KEY);
+        return stored === 'paper' || stored === 'ink';
+    } catch {
+        return true;
     }
 };
