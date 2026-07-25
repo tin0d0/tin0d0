@@ -45,7 +45,13 @@
 
 /* ── paper ─────────────────────────────────────────────────────────── */
 .paper {
-    --color-ground: #f1eee7;
+    /* Deliberately LIGHTER than the cream you actually see. The three
+       grain layers multiply over this, and multiply only ever darkens —
+       so the ground is pre-lifted by roughly the amount the texture
+       takes back out, and the rendered paper lands on ~#f1eee7. Change
+       this and the grain alphas together or the whole page shifts tone.
+       (The manifest and themeColor stay at the PERCEIVED #f1eee7.) */
+    --color-ground: #f7f4ee;
     --color-raised: #e9e5dc;
     --color-type: #16150f;
     --color-dim: #8a877e;
@@ -60,8 +66,12 @@
     --hair-structure: 0.4;
     --hair-anchor: 0.82;
 
-    --grain-mode: multiply;
-    --grain-alpha: 0.055;
+    /* Multiply, because ink sinks INTO paper — the texture has to darken
+       the stock, not sit on top of it as a light film. */
+    --grain-blend: multiply;
+    --mottle-alpha: 0.2;
+    --fiber-alpha: 0.34;
+    --tooth-alpha: 0.18;
     --vignette-alpha: 0;
 
     color-scheme: light;
@@ -83,8 +93,14 @@
     --hair-structure: 0.46;
     --hair-anchor: 0.9;
 
-    --grain-mode: screen;
-    --grain-alpha: 0.05;
+    /* Overlay, NOT screen. Screen can only lighten, so at any opacity
+       high enough to see the texture it lifts #0e0f12 to a flat grey and
+       the ink stops being ink. Overlay leaves the blacks alone and only
+       works the midtones, which is exactly where a paper tooth lives. */
+    --grain-blend: overlay;
+    --mottle-alpha: 0.18;
+    --fiber-alpha: 0.3;
+    --tooth-alpha: 0.18;
     --vignette-alpha: 0.5;
 
     color-scheme: dark;
@@ -294,15 +310,53 @@
         transform: scale(1);
     }
 
-    /* Paper fiber. feTurbulence rather than an image so there is no
-       request and no resolution to get wrong — it tiles at 300px, which
-       is large enough that the eye never finds the repeat. Blend mode
-       flips per scope: multiply darkens the paper, screen lifts the ink. */
-    .grain {
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
-        opacity: var(--grain-alpha);
-        mix-blend-mode: var(--grain-mode);
+    /* ── Paper stock ───────────────────────────────────────────────────
+       Three layers, because paper is three things at once and any one of
+       them alone reads as a screen effect.
+
+       The technique that matters: raw `feTurbulence` is TV static, and
+       static at a believable opacity averages out to a flat wash — which
+       is exactly what the first version of this did, and why the page
+       looked like a solid colour. Running the turbulence through
+       `feDiffuseLighting` instead turns the noise field into a LIT
+       SURFACE, so the eye reads fibres catching a light rather than
+       pixels being noisy. That single change is the whole fix.
+
+       Generated rather than shipped as an image: no request, no
+       resolution to get wrong, and it stays sharp at any DPR.
+
+       Each layer's tile is sized to its own feature size (roughly
+       1/baseFrequency) so the repeat never becomes visible —
+       `stitchTiles` makes the edges match, so a big tile costs nothing
+       but decode time. Getting this wrong is how tiled noise ends up
+       looking like wallpaper. */
+    .grain-mottle,
+    .grain-fiber,
+    .grain-tooth {
+        mix-blend-mode: var(--grain-blend);
         transition: opacity 420ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    /* Large, soft unevenness in the stock — the thing that actually makes
+       it read as a physical sheet rather than a flat fill. */
+    .grain-mottle {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='1200'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006' numOctaves='3' seed='3' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23ffffff' surfaceScale='3'%3E%3CfeDistantLight azimuth='120' elevation='62'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='1200' height='1200' filter='url(%23m)'/%3E%3C/svg%3E");
+        background-size: 1200px 1200px;
+        opacity: var(--mottle-alpha);
+    }
+
+    /* The fibres themselves. The dominant layer. */
+    .grain-fiber {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.042' numOctaves='5' seed='7' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23ffffff' surfaceScale='1.7'%3E%3CfeDistantLight azimuth='60' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23f)'/%3E%3C/svg%3E");
+        background-size: 400px 400px;
+        opacity: var(--fiber-alpha);
+    }
+
+    /* Fine surface tooth, the bit you only notice up close. */
+    .grain-tooth {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.36' numOctaves='3' seed='11' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23ffffff' surfaceScale='1.1'%3E%3CfeDistantLight azimuth='45' elevation='65'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23t)'/%3E%3C/svg%3E");
+        background-size: 200px 200px;
+        opacity: var(--tooth-alpha);
     }
 
     /* Ink only — gives the black somewhere to fall off to, so it reads as

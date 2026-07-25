@@ -54,7 +54,14 @@ export const Paper = () => (
             />
         </svg>
 
-        <div className="grain absolute inset-0" />
+        {/* Three stocks of grain, coarse to fine. Order matters: mottle
+            is the underlying unevenness of the sheet, fibre sits in it,
+            tooth is the surface. See globals.css for why this is
+            feDiffuseLighting and not plain feTurbulence. */}
+        <div className="grain-mottle absolute inset-0" />
+        <div className="grain-fiber absolute inset-0" />
+        <div className="grain-tooth absolute inset-0" />
+
         <div className="vignette absolute inset-0" />
     </div>
 );
