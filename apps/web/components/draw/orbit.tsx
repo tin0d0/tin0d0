@@ -2,7 +2,14 @@
 
 import { motion, useReducedMotion } from 'motion/react';
 
-import { Diagram, radialTicks, sampleCubic } from '@/components/draw/diagram';
+import {
+    circleLength,
+    Diagram,
+    ellipseLength,
+    polylineLength,
+    radialTicks,
+    sampleCubic,
+} from '@/components/draw/diagram';
 
 /* The hero mark: an orbital field seen at a shallow angle, with one long
    trajectory falling into it.
@@ -33,6 +40,15 @@ const RINGS: Ring[] = [
     { rx: 112, ry: 43, tilt: -10, tier: 'scaffold', dash: '7 7' },
 ];
 
+/* A ring that carries its own dot pattern cannot also be drawn on: the
+   draw-on IS a dash pattern, and one `stroke-dasharray` cannot be both.
+   So dotted rings fade in and keep their dots, solid rings draw. Both
+   settle complete, which is the only part that is non-negotiable. */
+const CORE_R = 26;
+const CORE_LEN = circleLength(CORE_R);
+const TRAIL_LEN_OF = (points: readonly [number, number][]) =>
+    polylineLength(points);
+
 // The collar around the core, and the sparse marks outside everything —
 // the two details that make it read as measured rather than drawn.
 const COLLAR = radialTicks(CX, CY, 30, 38, 44);
@@ -50,6 +66,7 @@ const TRAIL = sampleCubic(
     0.62,
 );
 const TRAIL_TAIL = TRAIL.slice(28);
+const TRAIL_LEN = TRAIL_LEN_OF(TRAIL_TAIL);
 
 export const Orbit = ({
     className,
@@ -63,16 +80,27 @@ export const Orbit = ({
 }) => {
     const reduced = useReducedMotion();
 
-    // Reduced motion gets the finished drawing, not a frozen half-drawn
-    // one — the diagram still has to make sense, it just arrives whole.
-    const draw = (delay: number) =>
+    /* Draw-on by real length rather than by Motion's `pathLength`.
+
+       The caller passes the outline's actual perimeter, and the shape
+       carries `strokeDasharray={length}` with the offset animating
+       length → 0. At rest that is a single dash as long as the whole
+       outline, which is a complete shape by construction. Motion's
+       `pathLength` took a different route — setting `pathLength="1"` on
+       the element and working in normalised units — which is fine on
+       `<path>` and unreliable on `<circle>` and `<ellipse>`, where it
+       left every ring stranded part-drawn.
+
+       Reduced motion returns nothing at all, so the shape renders at its
+       resting state: dashoffset 0, complete. */
+    const draw = (length: number, delay: number, duration = 1.8) =>
         reduced
             ? {}
             : {
-                  initial: { pathLength: 0, opacity: 0 },
-                  animate: { pathLength: 1, opacity: 1 },
+                  initial: { strokeDashoffset: length, opacity: 0 },
+                  animate: { strokeDashoffset: 0, opacity: 1 },
                   transition: {
-                      pathLength: { duration: 1.6, delay, ease: EASE },
+                      strokeDashoffset: { duration, delay, ease: EASE },
                       opacity: { duration: 0.4, delay },
                   },
               };
@@ -122,14 +150,15 @@ export const Orbit = ({
                     points={TRAIL_TAIL.map(([x, y]) => `${x},${y}`).join(' ')}
                     strokeWidth="0.9"
                     strokeLinecap="round"
-                    {...draw(0.9)}
+                    strokeDasharray={TRAIL_LEN}
+                    {...draw(TRAIL_LEN, 0.9, 1.2)}
                 />
             </g>
 
             {/* Outermost ring turns, and nothing else does. One moving
                 element is atmosphere; two is a screensaver. */}
             <g
-                className="motion-safe:animate-[tin-drift_150s_linear_infinite]"
+                className="motion-safe:animate-[tin-drift_80s_linear_infinite]"
                 style={{
                     transformBox: 'view-box',
                     transformOrigin: `${CX}px ${CY}px`,
@@ -148,21 +177,32 @@ export const Orbit = ({
                 ))}
             </g>
 
-            {RINGS.map((ring, index) => (
-                <motion.ellipse
-                    key={index}
-                    className={`hair-${ring.tier}`}
-                    cx={CX}
-                    cy={CY}
-                    rx={ring.rx}
-                    ry={ring.ry}
-                    strokeWidth="0.75"
-                    strokeDasharray={ring.dash}
-                    strokeLinecap="round"
-                    transform={`rotate(${ring.tilt} ${CX} ${CY})`}
-                    {...draw(index * 0.12)}
-                />
-            ))}
+            {RINGS.map((ring, index) => {
+                // A ring carrying its own dot pattern cannot also be
+                // drawn on — the draw-on IS a dash pattern, and one
+                // `stroke-dasharray` cannot be both. Dotted rings fade
+                // in and keep their dots; solid rings draw. Both settle
+                // complete, which is the part that is not negotiable.
+                const length = ellipseLength(ring.rx, ring.ry);
+                const reveal = ring.dash
+                    ? fade(0.15 + index * 0.12)
+                    : draw(length, index * 0.12);
+                return (
+                    <motion.ellipse
+                        key={index}
+                        className={`hair-${ring.tier}`}
+                        cx={CX}
+                        cy={CY}
+                        rx={ring.rx}
+                        ry={ring.ry}
+                        strokeWidth="0.75"
+                        strokeDasharray={ring.dash ?? length}
+                        strokeLinecap={ring.dash ? 'round' : undefined}
+                        transform={`rotate(${ring.tilt} ${CX} ${CY})`}
+                        {...reveal}
+                    />
+                );
+            })}
 
             {/* The core: a small ring inside its measurement collar. */}
             <g>
@@ -182,9 +222,10 @@ export const Orbit = ({
                     className="hair-anchor"
                     cx={CX}
                     cy={CY}
-                    r="26"
+                    r={CORE_R}
                     strokeWidth="0.9"
-                    {...draw(0.7)}
+                    strokeDasharray={CORE_LEN}
+                    {...draw(CORE_LEN, 0.7, 1.1)}
                 />
             </g>
 

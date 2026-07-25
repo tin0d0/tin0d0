@@ -106,6 +106,9 @@ const LOGO_NUDGE: Record<string, string> = {
 };
 
 const LOGO_HEIGHT: Record<string, string> = {
+    // Measured at coverage 0.389 and aspect 1.02 — within a whisker of
+    // the G on both counts, so it takes the same height.
+    'demotek.png': 'h-[22px]',
     'google.svg': 'h-[22px]',
     // Like NASA's, the helmet's bounding box is taller than the shape
     // that reads as the logo — the crest sweeps up and the plume tail

@@ -41,7 +41,14 @@ export const bio = {
    and a list of several things is a portfolio, not an answer. Everything
    else lives under `previously` or on the shelf. */
 export const now: readonly Row[] = [
-    { what: 'demotek', role: 'founder & ceo', when: '2026' },
+    // `when` is kept but not rendered: a logo takes the date column, and
+    // a row shows one or the other. Drop `logo` and the year comes back.
+    {
+        what: 'demotek',
+        role: 'founder & ceo',
+        when: '2026',
+        logo: 'demotek.png',
+    },
 ] as const;
 
 /* TODO(tino): add the years. The roles are yours; the dates are still

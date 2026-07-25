@@ -77,6 +77,34 @@ export const sampleCubic = (
         ] as [number, number];
     });
 
+/* Perimeter of an ellipse, Ramanujan's second approximation. Accurate to
+   better than one part in a million for the eccentricities used here.
+
+   This exists because animating a shape's outline must NOT go through
+   Motion's `pathLength`. Motion implements that by setting the SVG
+   `pathLength="1"` attribute and expressing the dash in normalised
+   units — which is solid on `<path>` and unreliable on basic shapes like
+   `<circle>` and `<ellipse>`, where it can strand the outline
+   part-drawn. Knowing the real length lets the draw-on run through plain
+   `stroke-dasharray` / `stroke-dashoffset` in user units, which every
+   renderer agrees on, and which settles at a guaranteed-complete shape:
+   dasharray = length, dashoffset = 0. */
+export const ellipseLength = (rx: number, ry: number): number =>
+    Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)));
+
+export const circleLength = (r: number): number => 2 * Math.PI * r;
+
+/** Summed segment lengths of a polyline, for the same reason. */
+export const polylineLength = (points: readonly [number, number][]): number =>
+    points.reduce((total, point, index) => {
+        if (index === 0) return 0;
+        const previous = points[index - 1];
+        if (!previous) return total;
+        return (
+            total + Math.hypot(point[0] - previous[0], point[1] - previous[1])
+        );
+    }, 0);
+
 /* Tick marks radiating from a centre — the measurement collar that makes
    a circle read as an instrument rather than as a shape. */
 export const radialTicks = (
