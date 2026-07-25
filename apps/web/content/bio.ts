@@ -47,7 +47,7 @@ export const now: readonly Row[] = [
    blank, and the column renders empty rather than guessing. */
 export const previous: readonly Row[] = [
     { what: 'google', role: 'software engineer', logo: 'google.svg' },
-    { what: 'nasa', role: 'software engineer', logo: 'nasa.svg' },
+    { what: 'nasa', role: 'software engineer', logo: 'nasa.png' },
     {
         what: 'michigan state university',
         role: 'comp sci & astronomy',

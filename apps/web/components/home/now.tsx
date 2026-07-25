@@ -35,7 +35,7 @@ const RowList = ({ rows }: { rows: readonly Row[] }) => (
 
                     Fixed width even when empty, so a row with neither
                     still lines up. */}
-                <span className="flex h-6 w-16 shrink-0 items-center">
+                <span className="flex h-7 w-16 shrink-0 items-center">
                     {row.logo ? (
                         <Logo file={row.logo} name={row.what} />
                     ) : (
@@ -63,20 +63,26 @@ const RowList = ({ rows }: { rows: readonly Row[] }) => (
    bounding boxes are not equal marks — the height has to be set per
    mark.
 
-   The two GLYPHS are matched on height, because that is how the eye
-   compares two things of roughly the same proportion. Strict ink-area
-   matching was tried first and is wrong here: it shrank the helmet
-   below the G for a difference nobody perceives, and it put the worm at
-   8px, which read as an afterthought.
+   All three are now roughly square, so they are matched on HEIGHT —
+   which is how the eye compares marks of similar proportion. Strict
+   ink-area matching was tried first and was wrong here: it shrank marks
+   for differences nobody perceives.
 
-   The WORDMARK is the only one that gets reduced, because at equal
-   height a 3.6:1 mark is three times the ink of a glyph and takes over
-   the column. Sixteen against twenty-two is the compromise that lets it
-   stay legible without dominating. */
+   NASA is the exception at 24 rather than 22, and it is not an
+   inconsistency. The insignia's chevron overhangs the disc top-right
+   and bottom-left, so its bounding box is taller than the disc that
+   actually reads as the logo. Sizing the BOX to match the others would
+   leave the disc visibly smaller than the G beside it.
+
+   (This replaced the worm logotype. At 3.6:1 that mark could not be
+   enlarged without overflowing the column — 22px tall would have been
+   79px wide against a 64px column — which is why it kept reading as
+   too small however it was tuned. A round mark does not have that
+   problem.) */
 const LOGO_HEIGHT: Record<string, string> = {
     'google.svg': 'h-[22px]',
     'michigan-state.png': 'h-[22px]',
-    'nasa.svg': 'h-[16px]',
+    'nasa.png': 'h-[24px]',
 };
 
 /* The mark stands in the date column, and the name still sits in the
