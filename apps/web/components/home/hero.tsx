@@ -57,13 +57,29 @@ export const Hero = () => (
             risk to manage) and bleeds the full width of the viewport,
             cancelling the page gutter. `slice` crops the landscape
             drawing into a short box instead of letterboxing it, so the
-            core reads at a useful size without costing 450px of screen. */}
+            core reads at a useful size without costing 450px of screen.
+
+            The svg is deliberately LARGER than the box it sits in.
+            `slice` scales to cover, so at 100% the drawing was pinned to
+            the phone's width and rendered at about 0.43 — small and
+            timid. Oversizing it to 165% and clipping the container zooms
+            in to roughly 0.72 instead. That crops more of the outer
+            rings, which is the same bargain the desktop framing makes by
+            bleeding off the edge.
+
+            The oversize tapers at `sm` because `slice` already scales
+            with the box: a wider screen gets a bigger drawing for free,
+            and holding 165% all the way to `lg` would render it at ~1.17
+            on a tablet, where the rings stop fitting entirely.
+
+            `overflow-clip`, never `hidden`: hidden would create a scroll
+            container. */}
         <div
             aria-hidden
-            className="pointer-events-none relative -mx-5 mt-10 h-56 sm:-mx-8 sm:h-72 lg:hidden"
+            className="pointer-events-none relative -mx-5 mt-10 h-64 overflow-clip sm:-mx-8 sm:h-80 lg:hidden"
         >
             <Orbit
-                className="absolute inset-0 h-full w-full"
+                className="absolute top-1/2 left-1/2 h-[165%] w-[165%] -translate-x-1/2 -translate-y-1/2 sm:h-[125%] sm:w-[125%]"
                 preserveAspectRatio="xMidYMid slice"
             />
         </div>
