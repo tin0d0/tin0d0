@@ -265,6 +265,52 @@
         -webkit-mask-size: contain;
     }
 
+    /* Per-character roll-up for link labels.
+
+       Each character is its own clipped column holding two identical
+       copies stacked vertically; on hover the stack slides up exactly
+       one line, so the visible copy leaves the top as its twin arrives
+       from below. Staggering the columns left to right makes it read as
+       the word being reset rather than as the whole label sliding.
+
+       `vertical-align: bottom` on the column is load-bearing: an
+       inline-block with `overflow: hidden` otherwise contributes its own
+       baseline to the line box and nudges the row's alignment.
+
+       Height is 1.2em rather than 1em so descenders (the g in google)
+       clear the clip. */
+    .roll {
+        display: inline-flex;
+    }
+
+    .roll-col {
+        display: inline-block;
+        height: 1.2em;
+        line-height: 1.2em;
+        overflow: hidden;
+        vertical-align: bottom;
+    }
+
+    .roll-inner {
+        display: block;
+        transition: transform 420ms cubic-bezier(0.2, 0, 0, 1);
+        /* The delay rides in as a custom property because
+           `transition-delay` set on the column would not reach the child
+           that actually animates. */
+        transition-delay: var(--roll-delay, 0ms);
+    }
+
+    .roll-inner > span {
+        display: block;
+        height: 1.2em;
+        line-height: 1.2em;
+    }
+
+    .group:hover .roll-inner,
+    .group:focus-visible .roll-inner {
+        transform: translateY(-1.2em);
+    }
+
     /* A pen mark in the margin. Used where the right-hand value is too
        long for a leader to reach it — the tools list, whose notes are
        sentences rather than short values. Sits in the gutter and never

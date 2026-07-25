@@ -1,5 +1,9 @@
 import { Marker } from '@/components/draw/marker';
+import { RollText } from '@/components/roll-text';
 import { now, previous, type Row } from '@/content/bio';
+
+const Name = ({ text, linked }: { text: string; linked: boolean }) =>
+    linked ? <RollText text={text} /> : <>{text}</>;
 
 /* Where I am and where I was. Two short lists and no prose — the
    projects section does the explaining, and this only has to answer
@@ -94,36 +98,27 @@ const RowInner = ({ row, linked = false }: { row: Row; linked?: boolean }) => (
             )}
         </span>
 
-        {/* The name shifts and grows an arrow on hover, matching the
-            project rows exactly — a linked row should announce itself
-            the same way everywhere on the site. Unlinked rows get
-            neither, so the affordance stays honest. */}
-        <span className="flex shrink-0 items-center gap-1.5 text-[15px]">
-            <span
-                className={
-                    linked
-                        ? 'transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] group-hover:translate-x-1'
-                        : undefined
-                }
-            >
-                {/* A long name gets a short form on phones, where the
-                    row would otherwise wrap or crush the role. */}
-                {row.shortWhat ? (
-                    <>
-                        <span className="sm:hidden">{row.shortWhat}</span>
-                        <span className="hidden sm:inline">{row.what}</span>
-                    </>
-                ) : (
-                    row.what
-                )}
-            </span>
-            {linked && (
-                <span
-                    aria-hidden
-                    className="-translate-x-2 text-[13px] text-blue opacity-0 transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] group-hover:translate-x-0 group-hover:opacity-100"
-                >
-                    ↗
-                </span>
+        {/* On a linked row the name itself rolls over on hover; an
+            unlinked row is plain text and does nothing. The affordance
+            is the label behaving like a link rather than an icon
+            announcing that it is one.
+
+            A long name gets a short form on phones, where the full one
+            crushes the role beside it. The wrapper controls visibility
+            rather than the RollText itself, whose own `display` the
+            responsive utilities would otherwise fight. */}
+        <span className="shrink-0 text-[15px]">
+            {row.shortWhat ? (
+                <>
+                    <span className="sm:hidden">
+                        <Name text={row.shortWhat} linked={linked} />
+                    </span>
+                    <span className="hidden sm:block">
+                        <Name text={row.what} linked={linked} />
+                    </span>
+                </>
+            ) : (
+                <Name text={row.what} linked={linked} />
             )}
         </span>
 

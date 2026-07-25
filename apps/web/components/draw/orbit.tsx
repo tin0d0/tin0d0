@@ -32,12 +32,26 @@ type Ring = {
     dash?: string;
 };
 
+/* Five rings, and all five have to be VISIBLE.
+
+   They were always five, but the outermost and innermost sat on the
+   scaffold tier (0.09) AND carried dot patterns, and faint × dotted is
+   invisible. That went unnoticed because the old pathLength animation
+   was overwriting `stroke-dasharray` with its own value — which
+   destroyed the dot patterns and rendered those two rings solid, so they
+   read fine by accident. Fixing the dash restored their real patterns
+   and they promptly vanished.
+
+   A dotted ring therefore does not get the scaffold tier: the pattern
+   already halves its presence, so the opacity must not halve it again.
+   Scaffold is for construction marks that are meant to be almost
+   subliminal, not for rings that carry the drawing. */
 const RINGS: Ring[] = [
-    { rx: 330, ry: 128, tilt: -26, tier: 'scaffold', dash: '1 9' },
+    { rx: 330, ry: 128, tilt: -26, tier: 'structure', dash: '1 9' },
     { rx: 278, ry: 106, tilt: -22, tier: 'structure', dash: '1 7' },
     { rx: 224, ry: 86, tilt: -18, tier: 'structure' },
     { rx: 168, ry: 64, tilt: -14, tier: 'structure' },
-    { rx: 112, ry: 43, tilt: -10, tier: 'scaffold', dash: '7 7' },
+    { rx: 112, ry: 43, tilt: -10, tier: 'structure', dash: '7 7' },
 ];
 
 const CORE_R = 26;

@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import { Convergence } from '@/components/draw/convergence';
 import { ConvergenceStack } from '@/components/draw/convergence-stack';
+import { RollText } from '@/components/roll-text';
 import { Marker } from '@/components/draw/marker';
 import { projects } from '@/content/projects';
 import { ProjectStatus, statusLabel } from '@/content/types';
@@ -74,18 +75,12 @@ export const Things = () => {
                             </span>
 
                             <span className="min-w-0 flex-1">
-                                <span className="flex items-center gap-1.5 text-[17px] transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] group-hover:translate-x-1">
-                                    {project.name}
-                                    {/* Slides out from under the name
-                                        rather than fading in place, so
-                                        it reads as the row opening
-                                        rather than as an icon appearing. */}
-                                    <span
-                                        aria-hidden
-                                        className="-translate-x-2 text-[13px] text-blue opacity-0 transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] group-hover:translate-x-0 group-hover:opacity-100"
-                                    >
-                                        ↗
-                                    </span>
+                                {/* Same roll-over as the now/previously
+                                    rows. Two different link animations
+                                    on one page would read as an
+                                    oversight, not as variety. */}
+                                <span className="block text-[17px]">
+                                    <RollText text={project.name} />
                                 </span>
                                 <span className="type-quiet mt-1 block text-[15px] text-dim transition-colors duration-300 group-hover:text-type">
                                     {project.tagline}

@@ -58,7 +58,15 @@ export const ConvergenceStack = ({
             : {
                   initial: { pathLength: 0, opacity: 0 },
                   whileInView: { pathLength: 1, opacity: 1 },
-                  viewport: { once: true, margin: '-8%' },
+                  // `amount` rather than `margin`. A margin-based trigger
+                  // fires as soon as the element's top edge crosses into
+                  // the viewport — which on a phone, where this drawing
+                  // is nearly half the screen tall, means it starts while
+                  // still almost entirely below the fold and has finished
+                  // by the time you have scrolled to it. Requiring 40% of
+                  // it to be on screen means the reveal happens where it
+                  // can actually be watched.
+                  viewport: { once: true, amount: 0.4 },
                   transition: {
                       pathLength: { duration, delay, ease: EASE },
                       opacity: { duration: 0.35, delay },
