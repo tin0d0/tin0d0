@@ -133,7 +133,10 @@ const WorkPage = async ({ params }: Params) => {
 
                     <div className="mt-14 max-w-lg space-y-12">
                         {project.body.map((section) => (
-                            <section key={section.heading}>
+                            <section
+                                key={section.heading}
+                                className="group/section"
+                            >
                                 <h2 className="type-label flex items-center gap-2 text-dim">
                                     <Marker kind="arc" />
                                     {section.heading}
@@ -147,7 +150,7 @@ const WorkPage = async ({ params }: Params) => {
                         ))}
                     </div>
 
-                    <section className="mt-14 max-w-lg">
+                    <section className="group/section mt-14 max-w-lg">
                         <h2 className="type-label flex items-center gap-2 text-dim">
                             <Marker kind="cross" />
                             built with

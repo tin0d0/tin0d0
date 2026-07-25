@@ -6,7 +6,7 @@ import { socials } from '@/content/socials';
 /* The end cap. No form, no calendar link, no "let's work together" —
    an email address and three handles, which is the whole ask. */
 export const Hello = () => (
-    <section className="py-16">
+    <section className="group/section py-16">
         <h2 className="type-label flex items-center gap-2 text-dim">
             <Marker kind="dot" />
             say hi

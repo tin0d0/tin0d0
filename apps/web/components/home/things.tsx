@@ -24,7 +24,7 @@ export const Things = () => {
     const [active, setActive] = useState<number | null>(null);
 
     return (
-        <section id="things" className="py-16">
+        <section id="things" className="group/section py-16">
             <h2 className="type-label flex items-center gap-2 text-dim">
                 <Marker kind="arc" />
                 things i have built
@@ -50,17 +50,29 @@ export const Things = () => {
                             onPointerLeave={() => setActive(null)}
                             onFocus={() => setActive(index)}
                             onBlur={() => setActive(null)}
-                            className="group flex items-baseline gap-4 border-t border-hair/12 py-5 transition-colors duration-200 last:border-b hover:border-hair/40"
+                            className="group relative flex items-baseline gap-4 border-t border-hair/12 py-5 transition-colors duration-200 last:border-b hover:border-hair/40"
                         >
+                            <span aria-hidden className="tick" />
+
                             <span className="type-label w-16 shrink-0 text-dim">
                                 {project.year}
                             </span>
 
                             <span className="min-w-0 flex-1">
-                                <span className="block text-[17px] transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] group-hover:translate-x-1">
+                                <span className="flex items-center gap-1.5 text-[17px] transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] group-hover:translate-x-1">
                                     {project.name}
+                                    {/* Slides out from under the name
+                                        rather than fading in place, so
+                                        it reads as the row opening
+                                        rather than as an icon appearing. */}
+                                    <span
+                                        aria-hidden
+                                        className="-translate-x-2 text-[13px] text-blue opacity-0 transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] group-hover:translate-x-0 group-hover:opacity-100"
+                                    >
+                                        ↗
+                                    </span>
                                 </span>
-                                <span className="type-quiet mt-1 block text-[15px] text-dim">
+                                <span className="type-quiet mt-1 block text-[15px] text-dim transition-colors duration-300 group-hover:text-type">
                                     {project.tagline}
                                 </span>
                             </span>

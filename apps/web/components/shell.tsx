@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { GroundToggle } from '@/components/ground-toggle';
@@ -7,6 +6,7 @@ import { MotionProvider } from '@/components/motion-provider';
 import { Paper } from '@/components/paper';
 import { PeerCursors } from '@/components/peer-cursors';
 import { PresenceProvider } from '@/components/presence-provider';
+import { Wordmark } from '@/components/wordmark';
 import { site } from '@/content/site';
 
 /* Every page's chrome. Pages render their sections and nothing else —
@@ -27,12 +27,7 @@ export const Shell = ({ children }: { children: ReactNode }) => (
                 skip to content
             </a>
 
-            <Link
-                href="/"
-                className="type-label fixed top-5 left-5 z-50 text-dim transition-colors duration-200 hover:text-type sm:top-8 sm:left-8"
-            >
-                {site.wordmark}
-            </Link>
+            <Wordmark />
 
             <main id="main" className="mx-auto w-full max-w-5xl px-5 sm:px-8">
                 {children}

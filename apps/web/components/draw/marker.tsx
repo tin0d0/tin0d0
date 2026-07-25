@@ -1,6 +1,11 @@
 /* Section markers. A hairline glyph in place of a rule or a bullet, so
    even the smallest furniture on the page belongs to the drawing set
-   rather than to a UI kit. Deliberately tiny and easy to miss. */
+   rather than to a UI kit.
+
+   Each one answers when the pointer is anywhere in its section (see
+   `.marker-glyph` in globals.css) — a small acknowledgement that the
+   heading is a live thing and not a printed label. The parent heading
+   has to carry `group/section` for that to fire. */
 export const Marker = ({ kind }: { kind: 'dot' | 'arc' | 'cross' }) => (
     <svg
         aria-hidden
@@ -11,13 +16,14 @@ export const Marker = ({ kind }: { kind: 'dot' | 'arc' | 'cross' }) => (
         {kind === 'dot' && (
             <>
                 <circle
-                    className="hair-structure"
+                    className="hair-structure marker-glyph"
                     cx="6"
                     cy="6"
                     r="4.5"
                     strokeWidth="0.75"
                 />
                 <circle
+                    className="marker-glyph"
                     cx="6"
                     cy="6"
                     r="1.4"
@@ -28,7 +34,7 @@ export const Marker = ({ kind }: { kind: 'dot' | 'arc' | 'cross' }) => (
         )}
         {kind === 'arc' && (
             <path
-                className="hair-structure"
+                className="hair-structure marker-glyph"
                 d="M1 10 A9 9 0 0 1 10 1"
                 strokeWidth="0.75"
                 strokeLinecap="round"
@@ -37,7 +43,7 @@ export const Marker = ({ kind }: { kind: 'dot' | 'arc' | 'cross' }) => (
         {kind === 'cross' && (
             <>
                 <line
-                    className="hair-structure"
+                    className="hair-structure marker-glyph"
                     x1="6"
                     y1="1"
                     x2="6"
@@ -45,7 +51,7 @@ export const Marker = ({ kind }: { kind: 'dot' | 'arc' | 'cross' }) => (
                     strokeWidth="0.75"
                 />
                 <line
-                    className="hair-structure"
+                    className="hair-structure marker-glyph"
                     x1="1"
                     y1="6"
                     x2="11"

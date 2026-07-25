@@ -152,23 +152,146 @@
         letter-spacing: -0.005em;
     }
 
-    /* Hairline underline for text links — sits on the drawing's scaffold
-       tier and lifts to structure on hover, so links belong to the same
-       ink as the diagrams. */
+    /* Text links, as a pen going over a guideline.
+
+       Two rules stacked: ::before is the faint printed guide, always
+       full width; ::after is the ink, drawn left to right on hover. It
+       is a pseudo-element pair rather than `text-decoration` because
+       text-decoration cannot animate its LENGTH — only its colour — and
+       a line that fades in is not a line being drawn.
+
+       transform-origin flips on the way out, so the stroke retracts
+       toward the end it stopped at instead of snapping back to the
+       start. That is the difference between lifting a pen and rewinding
+       one. */
     .link-hair {
-        text-decoration: underline;
-        text-decoration-thickness: 0.75px;
-        text-underline-offset: 4px;
-        text-decoration-color: color-mix(
-            in srgb,
-            var(--color-hair) 26%,
-            transparent
-        );
-        transition: text-decoration-color 220ms cubic-bezier(0.2, 0, 0, 1);
+        position: relative;
+        text-decoration: none;
     }
 
-    .link-hair:hover {
-        text-decoration-color: var(--color-hair);
+    .link-hair::before,
+    .link-hair::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        bottom: -3px;
+        height: 0.75px;
+        background: currentColor;
+        pointer-events: none;
+    }
+
+    .link-hair::before {
+        opacity: var(--hair-scaffold);
+    }
+
+    .link-hair::after {
+        opacity: var(--hair-anchor);
+        transform: scaleX(0);
+        transform-origin: right;
+        transition: transform 320ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .link-hair:hover::after,
+    .link-hair:focus-visible::after {
+        transform: scaleX(1);
+        transform-origin: left;
+    }
+
+    /* The dotted leader from a printed table of contents. Occupies its
+       space at all times and only scales, so nothing reflows when it
+       appears — the row must not twitch on hover. */
+    .leader {
+        flex: 1 1 auto;
+        min-width: 1.5rem;
+        height: 1px;
+        align-self: center;
+        /* No margin — the row's own flex `gap` spaces it, and adding
+           margin on top double-spaces the leader against every sibling. */
+        background-image: repeating-linear-gradient(
+            to right,
+            currentColor 0 1px,
+            transparent 1px 5px
+        );
+        opacity: var(--hair-structure);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 420ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .group:hover .leader,
+    .group:focus-visible .leader {
+        transform: scaleX(1);
+    }
+
+    /* A pen mark in the margin. Used where the right-hand value is too
+       long for a leader to reach it — the tools list, whose notes are
+       sentences rather than short values. Sits in the gutter and never
+       occupies layout, so nothing shifts. */
+    .tick {
+        position: absolute;
+        left: -0.85rem;
+        top: 0.55em;
+        width: 0.5rem;
+        height: 0.75px;
+        background: currentColor;
+        opacity: var(--hair-anchor);
+        transform: scaleX(0);
+        transform-origin: right;
+        transition: transform 320ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .group:hover .tick,
+    .group:focus-visible .tick {
+        transform: scaleX(1);
+        transform-origin: left;
+    }
+
+    /* Section marker glyphs answer when you are anywhere in their
+       section — a small acknowledgement that the heading is a live
+       thing, not a printed label. */
+    .marker-glyph {
+        transform-origin: center;
+        transition:
+            transform 480ms cubic-bezier(0.2, 0, 0, 1),
+            stroke-opacity 300ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .group\/section:hover .marker-glyph {
+        transform: rotate(90deg);
+    }
+
+    /* The wordmark's two zeros. They are already circles, so on hover
+       they stop being letters and become the same focal dot every
+       diagram on the site is built around. */
+    .wordmark-zero {
+        display: inline-block;
+        position: relative;
+        transition: color 280ms cubic-bezier(0.2, 0, 0, 1)
+            var(--zero-delay, 0ms);
+    }
+
+    .wordmark-zero::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: 0.36em;
+        height: 0.36em;
+        border-radius: 9999px;
+        background: var(--color-blue);
+        transform: scale(0);
+        transition: transform 380ms cubic-bezier(0.2, 0, 0, 1)
+            var(--zero-delay, 0ms);
+    }
+
+    .group\/mark:hover .wordmark-zero,
+    .group\/mark:focus-visible .wordmark-zero {
+        color: transparent;
+    }
+
+    .group\/mark:hover .wordmark-zero::after,
+    .group\/mark:focus-visible .wordmark-zero::after {
+        transform: scale(1);
     }
 
     /* Paper fiber. feTurbulence rather than an image so there is no
