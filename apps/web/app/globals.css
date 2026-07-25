@@ -239,6 +239,32 @@
         transform: scaleX(1);
     }
 
+    /* Brand marks, forced monochrome.
+
+       A CSS mask rather than an <img>: the mask takes only the SHAPE of
+       the source file and fills it with currentColor, so a full-colour
+       vendor SVG comes out as a silhouette that inherits the ground's
+       ink and inverts between paper and ink with no per-logo work and no
+       second copy of each file. Dropping in a new logo is one line of
+       content and nothing else.
+
+       The trade is that a mask flattens everything to one silhouette, so
+       marks with fine interior detail (seals, badges) lose it. Prefer a
+       wordmark or a solid glyph.
+
+       Held at the dim tier so three foreign shapes never out-shout the
+       hairlines, and lifted to full ink on hover with the rest of the
+       row. */
+    .logo-mask {
+        background-color: currentColor;
+        mask-repeat: no-repeat;
+        mask-position: center;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        -webkit-mask-size: contain;
+    }
+
     /* A pen mark in the margin. Used where the right-hand value is too
        long for a leader to reach it — the tools list, whose notes are
        sentences rather than short values. Sits in the gutter and never

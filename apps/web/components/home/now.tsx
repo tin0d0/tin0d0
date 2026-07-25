@@ -1,9 +1,9 @@
 import { Marker } from '@/components/draw/marker';
-import { education, now, previous, type Row } from '@/content/bio';
+import { now, previous, type Row } from '@/content/bio';
 
-/* Where I am, where I was, and what I studied. Three short lists and no
-   prose — the projects section does the explaining, and this only has to
-   answer "is this person real, and are they still active?"
+/* Where I am and where I was. Two short lists and no prose — the
+   projects section does the explaining, and this only has to answer
+   "is this person real, and are they still active?"
 
    Each row draws its dotted leader on hover, the way a printed contents
    page joins an entry to its page number. */
@@ -17,9 +17,6 @@ export const Now = () => (
 
         <h3 className="type-label mt-12 text-dim">previously</h3>
         <RowList rows={previous} />
-
-        <h3 className="type-label mt-12 text-dim">studied</h3>
-        <RowList rows={education} />
     </section>
 );
 
@@ -36,7 +33,12 @@ const RowList = ({ rows }: { rows: readonly Row[] }) => (
                 <span className="type-label w-16 shrink-0 text-dim">
                     {row.when}
                 </span>
-                <span className="shrink-0 text-[15px]">{row.what}</span>
+
+                <span className="flex shrink-0 items-center gap-2.5 text-[15px]">
+                    {row.logo && <Logo file={row.logo} name={row.what} />}
+                    {row.what}
+                </span>
+
                 <span aria-hidden className="leader" />
                 <span className="type-label shrink-0 text-dim transition-colors duration-300 group-hover:text-type">
                     {row.role}
@@ -44,4 +46,25 @@ const RowList = ({ rows }: { rows: readonly Row[] }) => (
             </li>
         ))}
     </ul>
+);
+
+/* The mark sits BESIDE the name, never instead of it. A logo alone is a
+   recognition test for the reader and nothing at all for a screen
+   reader, so it stays decorative and the text carries the meaning. */
+const Logo = ({ file, name }: { file: string; name: string }) => (
+    <span
+        aria-hidden
+        title={name}
+        // Wider than tall on purpose. These marks have wildly different
+        // aspect ratios — Google's glyph is square, NASA's worm is about
+        // four to one — and `mask-size: contain` fits the longest side.
+        // A square box would render the worm about five pixels tall.
+        // This box lets a wordmark use the width and a glyph stay
+        // vertically centred in it.
+        className="logo-mask h-4 w-7 shrink-0 self-center text-dim transition-colors duration-300 group-hover:text-type"
+        style={{
+            maskImage: `url(/logos/${file})`,
+            WebkitMaskImage: `url(/logos/${file})`,
+        }}
+    />
 );

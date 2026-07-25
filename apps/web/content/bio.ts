@@ -8,6 +8,11 @@ export type Row = {
     what: string;
     role?: string;
     when?: string;
+    /** Filename in public/logos. Rendered as a CSS mask filled with
+     *  currentColor, so any source SVG becomes a monochrome silhouette
+     *  that inverts with the ground for free — see `.logo-mask`.
+     *  Omit it and the row is just type, which is a fine row. */
+    logo?: string;
 };
 
 export const bio = {
@@ -31,16 +36,20 @@ export const now: readonly Row[] = [
     { what: 'detroit, michigan', role: 'still here', when: 'always' },
 ] as const;
 
-/* TODO(tino): fill in the titles and years. Left blank deliberately —
-   the row renders the name alone rather than a made-up role, because a
-   fabricated job title on a public site is a much worse bug than a
-   missing one. */
-export const previous: readonly Row[] = [
-    { what: 'google' },
-    { what: 'nasa' },
-] as const;
+/* TODO(tino): fill in the titles and years for google and nasa. Left
+   blank deliberately — the row renders the name alone rather than a
+   made-up role, because a fabricated job title on a public site is a
+   much worse bug than a missing one.
 
-export const education: readonly Row[] = [
+   TODO(tino): drop a monochrome michigan-state.svg into public/logos and
+   add `logo: 'michigan-state.svg'` below. It is not in simple-icons —
+   university marks rarely are — and I am not hand-drawing someone
+   else's trademark. Prefer the wordmark or the helmet over the seal:
+   the mask flattens everything to one silhouette, so fine interior
+   detail is lost either way. */
+export const previous: readonly Row[] = [
+    { what: 'google', logo: 'google.svg' },
+    { what: 'nasa', logo: 'nasa.svg' },
     {
         what: 'michigan state university',
         role: 'computer science & astronomy',
