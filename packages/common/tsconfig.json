@@ -1,0 +1,8 @@
+{
+    "extends": "@tin0d0/typescript-config/base.json",
+    "compilerOptions": {
+        "noEmit": true
+    },
+    "include": ["src"],
+    "exclude": ["node_modules"]
+}

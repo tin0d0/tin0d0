@@ -2,9 +2,11 @@ import type { NextConfig } from 'next';
 
 const config: NextConfig = {
     reactStrictMode: true,
-    // The edge router at apps/edge proxies all non-/app traffic here, so
-    // requests arrive with the apex hostname intact. No basePath / asset
-    // prefix gymnastics required — Next.js sees its own root.
+    // @tin0d0/common ships TypeScript source rather than a build step —
+    // it is the wire contract shared with apps/gateway, and a build
+    // artefact between the two would just be one more thing to keep in
+    // sync. Next has to be told to transpile it.
+    transpilePackages: ['@tin0d0/common'],
 };
 
 export default config;

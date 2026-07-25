@@ -2,117 +2,109 @@
 
 # `tin0d0`
 
-**Maker of things** · Detroit, Michigan · `42.3314 N · 83.0458 W`
+**maker of things** · detroit, michigan
 
-I make things and put them on the internet.
+_i make things and put them on the internet._
 
-<a href="https://tin0d0.com"><img alt="tin0d0.com" src="https://img.shields.io/badge/tin0d0.com-f37d59?style=flat-square&logoColor=3b2318" /></a>
-<a href="https://github.com/tin0d0"><img alt="GitHub" src="https://img.shields.io/badge/@tin0d0-faca78?style=flat-square&logo=github&logoColor=3b2318" /></a>
-<a href="https://x.com/tin0d0"><img alt="X" src="https://img.shields.io/badge/@tin0d0-68c7c1?style=flat-square&logo=x&logoColor=3b2318" /></a>
-<a href="https://tiktok.com/@tin0d0"><img alt="TikTok" src="https://img.shields.io/badge/@tin0d0-dd5341?style=flat-square&logo=tiktok&logoColor=f9e9cb" /></a>
+<a href="https://tin0d0.com"><img alt="tin0d0.com" src="https://img.shields.io/badge/tin0d0.com-16150f?style=flat-square&logoColor=f1eee7" /></a>
+<a href="https://github.com/tin0d0"><img alt="GitHub" src="https://img.shields.io/badge/@tin0d0-2b6ef5?style=flat-square&logo=github&logoColor=f1eee7" /></a>
+<a href="https://x.com/tin0d0"><img alt="X" src="https://img.shields.io/badge/@tin0d0-8a877e?style=flat-square&logo=x&logoColor=f1eee7" /></a>
+<a href="https://tiktok.com/@tin0d0"><img alt="TikTok" src="https://img.shields.io/badge/@tin0d0-e8552a?style=flat-square&logo=tiktok&logoColor=f1eee7" /></a>
 
 </div>
 
 ---
 
-Mostly TypeScript, React and Cloudflare Workers. Mostly things I wanted to
+mostly typescript, react and cloudflare workers. mostly things i wanted to
 exist and could not find — a bad way to pick a market and a very good way to
 stay interested.
 
-A few of them grew up and moved out onto their own domains. Those are the ones
-on the shelf below. Go and press the buttons.
+a few of them grew up and moved out onto their own domains. those are the ones
+below. go and press the buttons.
 
-## The shelf
+## the shelf
+
+a lot goes in, five things come out.
 
 ```
-                                                ROTH
-                                          ..... *
-                LOCAL UNIVERSE ...........       ....
-                    (*)......                       ...
-                ....   ....                           ...
-             ....         .....                          ...
-          ....                ....              ........... *
-       (o).                      .(·)............ HUMMINGBIRDS
-      DEMOTEK                    ODYSSEY
-
-      (*) mag 5      (o) mag 4      (·) mag 3       *  mag 1
+    ·──────╮
+    ·───────╮                        ╭───────── local universe
+    ·────────╮                    ╭──────────── demotek
+    ·─────────┤                   │
+    ·─────────┼───────●───────────┼──────────── odyssey
+    ·─────────┤                   │
+    ·────────╯                    ╰──────────── roth calculator
+    ·───────╯                        ╰───────── hummingbirds farm
+    ·──────╯
 ```
 
-| Star                                                       | What it is                                                                                                                                                | Role           | Status      |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ----------- |
-| **[Local Universe](https://localuniverse.io)**             | The multiplayer layer of the internet — proximity voice, live cursors, and comments anchored to anything on the page. Works on sites nobody built it for. | Founder & CEO  | ◉ In flight |
-| **[Demotek](https://demotek.com)**                         | Estimating and takeoff for demolition contractors. Measure plans in the browser, price against real assemblies, ship a branded proposal the same day.     | Founder & CEO  | ◉ In flight |
-| **[Roth Calculator](https://investing-helper.vercel.app)** | Should you convert, or not. A real maths question with a real answer, and no email gate in front of it.                                                   | Solo           | ◉ In flight |
-| **[Hummingbirds Farm](https://hummingbirds.farm)**         | The web presence for a one-and-a-half acre no-till farm. What is growing, how it is grown, which market to find it at.                                    | Design & build | ◉ In flight |
-| **Odyssey**                                                | Gaming clips, one thumb at a time. A vertical swipe-through feed that threw the thumbnail grid away. Ran for a couple of years.                           | Solo           | ○ Retired   |
+| what                                                       | it is                                                                                                                                                     | role           | status       |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------ |
+| **[local universe](https://localuniverse.io)**             | the multiplayer layer of the internet — proximity voice, live cursors, and comments anchored to anything on the page. works on sites nobody built it for. | founder & ceo  | up           |
+| **[demotek](https://demotek.com)**                         | estimating and takeoff for demolition contractors. measure plans in the browser, price against real assemblies, ship a branded proposal the same day.     | founder & ceo  | up           |
+| **[roth calculator](https://investing-helper.vercel.app)** | should you convert, or not. a real maths question with a real answer, and no email gate in front of it.                                                   | solo           | up           |
+| **[hummingbirds farm](https://hummingbirds.farm)**         | the web presence for a one-and-a-half acre no-till farm. what is growing, how it is grown, which market to find it at.                                    | design & build | up           |
+| **odyssey**                                                | gaming clips, one thumb at a time. a vertical swipe-through feed that threw the thumbnail grid away. ran for a couple of years.                           | solo           | switched off |
 
-> **Local Universe** is the longest-running thing here — 50,000+ people and
+> **local universe** is the longest-running thing here — 50,000+ people and
 > 20,000+ sites connected.
 
-## Instruments
+## what i reach for
 
-**Close orbit** — the ones I reach for without thinking.
-
-`TypeScript` strict, no `any`, most days · `C++` when it has to be fast and
-close to the metal · `Rust` when it has to be fast and I want to sleep at
-night · `Python` scripts, data, anything I want working in ten minutes
-
-**Outer orbit** — everything the above gets built into.
-
-`React` with as little state as I can get away with · `Cloudflare Workers`
-no cold starts, global by default · `Postgres` no ORM, the SQL is the
-interesting part · `Redis` caches, queues, anything that should not touch
-disk · `Kafka` when events need a log rather than a delivery · `Tailwind`
-tokens first, arbitrary values when the design earns it
-
-## Flight log
-
-|                     |                                                                   |
-| ------------------- | ----------------------------------------------------------------- |
-| **2018** — Ignition | Started shipping web software for a living.                       |
-| **2021** — Staging  | Went full-stack TypeScript and never went back.                   |
-| **2024** — Orbit    | Moved everything onto Workers. No cold starts, global by default. |
-| **2026** — Now      | A small fleet of things, all flown solo.                          |
-
-<div align="center">
-
-**Making since** `2018` · **Things shipped** `5` · **Language** `TypeScript` ·
-**Based in** `DET`
-
-</div>
+`typescript` strict, no `any`, most days · `react` with as little state as i
+can get away with · `cloudflare` workers everywhere, no cold starts ·
+`postgres` no orm, the sql is the interesting part · `rust` when it has to be
+fast and i want to sleep at night · `c++` when it has to be fast and close to
+the metal · `python` scripts, data, anything working in ten minutes ·
+`tailwind` tokens first, arbitrary values when the design earns it
 
 ---
 
 <details>
-<summary><b>About this repository</b></summary>
+<summary><b>about this repository</b></summary>
 
 <br />
 
-This is both my profile README and the source of [tin0d0.com](https://tin0d0.com) —
-the site the shelf above is drawn from. The constellation is not decoration; it
-is generated from the same `star: { x, y }` coordinates the live site renders.
+this is both my profile readme and the source of
+[tin0d0.com](https://tin0d0.com). the site is a technical pen drawing on
+paper: hairlines on a textured ground, two equal grounds (paper by day, ink by
+night), and one small accent dot. the diagram above is the same convergence
+figure the live site draws.
 
 ```
-apps/web                     Next.js 15 — the site itself
-packages/ui                  shared primitives
+apps/web                     next.js 15 — the site
+apps/gateway                 cloudflare worker + durable objects — live presence
+packages/common              the gateway wire protocol, shared by both
 packages/eslint-config       shared lint rules
 packages/typescript-config   shared tsconfig base
 ```
 
+the footer instruments are real: detroit's clock, the browser's own load time,
+a rolling 30-day visit count, and how many people are on the page right now.
+that last one comes off a websocket to `apps/gateway`, which also relays peer
+cursors — anonymous hairline rings, no names, nothing stored beyond the socket.
+if the gateway is down those instruments render **nothing** rather than zeroes;
+a gauge stuck at zero is a worse lie than an absent gauge.
+
 ```bash
 pnpm install
-pnpm dev          # → http://localhost:3000
+cp apps/web/.env.example apps/web/.env.local
+cp apps/gateway/.dev.vars.example apps/gateway/.dev.vars
+
+pnpm dev          # → http://localhost:3000, gateway on :8787
 pnpm typecheck
+pnpm test
 pnpm build
 ```
 
-Conventions — naming, enums, error handling, component structure — live in
-[`CLAUDE.md`](./CLAUDE.md). Pre-commit hooks are in
+conventions — naming, enums, error handling, component structure — live in
+[`CLAUDE.md`](./CLAUDE.md); the site's design language is in
+[`apps/web/CLAUDE.md`](./apps/web/CLAUDE.md). pre-commit hooks are in
 [`lefthook.yml`](./lefthook.yml); run `pnpm exec lefthook install` after the
 first install to wire them up.
 
 </details>
 
 <div align="center">
-<sub><code>TDR-1</code> · say hello — <a href="mailto:tinodore@gmail.com">tinodore@gmail.com</a></sub>
+<sub>say hello — <a href="mailto:tinodore@gmail.com">tinodore@gmail.com</a></sub>
 </div>

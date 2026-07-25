@@ -1,0 +1,27 @@
+export const THEME_KEY = 'tin0d0-ground';
+
+export type Ground = 'paper' | 'ink';
+
+/* Runs blocking in <head>, before first paint. It has to be a string
+   rather than a component because the class must already be on <html>
+   when the browser paints the first frame — hydrating it later means a
+   visible flash of the wrong ground on every load.
+   Written defensively: localStorage throws outright in Safari private
+   mode, and a broken toggle must never take the page down with it. */
+export const THEME_SCRIPT = `(function(){try{var g=localStorage.getItem('${THEME_KEY}');if(g!=='paper'&&g!=='ink'){g=matchMedia('(prefers-color-scheme: dark)').matches?'ink':'paper'}document.documentElement.classList.add(g)}catch(e){document.documentElement.classList.add('paper')}})()`;
+
+export const readGround = (): Ground => {
+    if (typeof document === 'undefined') return 'paper';
+    return document.documentElement.classList.contains('ink') ? 'ink' : 'paper';
+};
+
+export const writeGround = (ground: Ground) => {
+    const root = document.documentElement;
+    root.classList.remove('paper', 'ink');
+    root.classList.add(ground);
+    try {
+        localStorage.setItem(THEME_KEY, ground);
+    } catch {
+        // Private mode. The toggle still works for this session.
+    }
+};

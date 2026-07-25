@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
-// Shared by our own components and by every @tin0d0/ui primitive — those
-// files import '@/lib/utils', which resolves through this app's tsconfig
-// paths, so this module must exist in each consumer.
+// Merges class lists so a caller's className can override a component's
+// defaults instead of both landing in the attribute and the cascade
+// picking a winner by declaration order.
 export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));

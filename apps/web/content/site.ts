@@ -1,22 +1,22 @@
-/* Site-level constants. Everything here is placeholder-safe — edit the
-   values, never the components that read them. */
+/* Site-level constants. Edit the values, never the components that read
+   them. Copy here is lowercase on purpose — it is the site's voice, not
+   a styling choice, so it lives in the string rather than in a CSS
+   text-transform. */
 
 export const site = {
     url: 'https://tin0d0.com',
-    // The handle, not the legal name — it is what the navbar, the
-    // watermark, the page titles and the copyright line all render.
     name: 'tin0d0',
     wordmark: 'tin0d0',
-    // Deliberately not a job title. This is a shelf, not a CV.
-    role: 'Maker of things',
-    tagline: 'A collection of things I have built',
+    role: 'maker of things',
+    tagline: 'i make things and put them on the internet',
     description:
-        'A shelf of the things tin0d0 has built — what each one is, whether it is still up, and where to go and use it.',
+        'tino makes things and puts them on the internet. a short list of what they are, whether they are still up, and where to go and use them.',
     email: 'tinodore@gmail.com',
-    location: 'Detroit, Michigan',
-    coordinates: '42.3314 N · 83.0458 W',
+    location: 'detroit, michigan',
     timeZone: 'America/Detroit',
-    // Cosmetic. Shows up in the console chrome so the site has a call
-    // sign of its own.
-    callsign: 'TDR-1',
+    /* apps/gateway. Must match the custom domain in its wrangler.toml.
+       Overridable so `wrangler dev` (ws://localhost:8787) can be pointed
+       at locally — see apps/web/.env.example. */
+    presenceUrl:
+        process.env.NEXT_PUBLIC_PRESENCE_URL ?? 'wss://gateway.tin0d0.com',
 } as const;

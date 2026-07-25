@@ -81,3 +81,11 @@ xcuserdata
 *.mdb
 *.opendb
 *.VC.db
+
+# Local env
+.env.local
+
+# Agent skill installs (npx skills add) — tooling, not site source.
+# Delete these two lines if you want them versioned for other machines.
+.agents/
+.claude/skills/

@@ -1,191 +1,266 @@
-/* Single source of truth for theme tokens lives in @tin0d0/ui.
-   App-specific overrides go below this import — never duplicate the
-   token block. This site authors its own palette on top (see the
-   `.solar` pin below), but the shadcn primitives it borrows still read
-   from the shared token names. */
-@import '@tin0d0/ui/globals.css';
+@import 'tailwindcss';
 
-/* Fonts are loaded by next/font in layout.tsx and exposed as CSS vars.
-   Archivo is variable on both weight AND width — the extended cut at
-   heavy weights is what gives the display type its 1970s poster feel,
-   so `font-display` carries the width axis with it. */
+/* ─────────────────────────────────────────────────────────────────────
+   tin0d0.com — a technical pen drawing on paper.
+
+   The whole visual language is hairlines on a textured ground. There are
+   two grounds (paper / ink) and they are equal modes, not a light theme
+   with a dark afterthought bolted on.
+
+   The trick that makes two grounds affordable: every drawn mark is
+   `stroke: currentColor` at one of three opacity tiers. Nothing in
+   components/draw/ names a colour, so the entire illustration set
+   inverts for free when the scope class flips.
+   ───────────────────────────────────────────────────────────────────── */
+
+/* Fonts arrive from next/font in layout.tsx as CSS variables. Three
+   families, one job each — sans says the words, serif italic carries the
+   lines that matter, mono is for anything that is a number. */
 @theme inline {
-    --font-display: var(--font-archivo), 'Helvetica Neue', Arial, sans-serif;
-    --font-body: var(--font-archivo), 'Helvetica Neue', Arial, sans-serif;
-    --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+    --font-sans:
+        var(--font-instrument-sans), 'Helvetica Neue', Arial, sans-serif;
+    --font-serif: var(--font-instrument-serif), Georgia, serif;
+    --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-/* @tin0d0/ui ships only the shadcn token set (background, foreground,
-   card, muted, …). The surface / on-surface / outline ladder this site
-   is written against has to be DECLARED here or the utilities silently
-   emit nothing — `text-on-surface` would produce no CSS at all and the
-   element would just inherit, which looks almost right and is very hard
-   to spot.
-   These are the light defaults; `.solar` and `.on-brown` below re-declare
-   the same variables in scope, and the generated utilities pick that up
-   because each one resolves to var(--color-…) at use time. */
+/* Every token the site uses has to be DECLARED here or Tailwind emits no
+   CSS for its utility at all — `text-dim` would just inherit, which looks
+   almost right and is very hard to spot. These are the paper values; the
+   scopes below re-declare the same names and the generated utilities pick
+   that up because each one resolves var(--color-…) at use time. */
 @theme {
-    --color-cream: #f9e9cb;
-    --color-cream-deep: #f2ddb8;
-    --color-coral: #f37d59;
-    --color-red: #dd5341;
-    --color-teal: #68c7c1;
-    --color-brown: #764838;
-    --color-apricot: #faca78;
+    --color-ground: #f1eee7;
+    --color-raised: #e9e5dc;
+    --color-type: #16150f;
+    --color-dim: #8a877e;
+    --color-hair: #16150f;
 
-    --color-surface: #f9e9cb;
-    --color-surface-container-lowest: #fdf4e2;
-    --color-surface-container-low: #f7e4c2;
-    --color-surface-container: #f2ddb8;
-    --color-surface-container-high: #ecd2a6;
-    --color-on-surface: #3b2318;
-    --color-on-surface-variant: #7a5e4c;
-    --color-outline: #764838;
-    --color-outline-variant: rgb(118 72 56 / 0.25);
+    /* The two accents. Blue is structure — the focal point of a diagram,
+       a section marker. Orange is reserved for things that are ALIVE:
+       the presence dot, the ticking clock. If it does not change on its
+       own, it is never orange. */
+    --color-blue: #2b6ef5;
+    --color-orange: #e8552a;
 }
 
-body {
-    font-family: var(--font-body);
+/* ── paper ─────────────────────────────────────────────────────────── */
+.paper {
+    --color-ground: #f1eee7;
+    --color-raised: #e9e5dc;
+    --color-type: #16150f;
+    --color-dim: #8a877e;
+    --color-hair: #16150f;
+    --color-blue: #2b6ef5;
+    --color-orange: #d8481d;
+
+    /* Three-step contrast hierarchy, applied to every drawn mark:
+       scaffold is the leftover compass work, structure is the drawing
+       itself, anchor is the two or three marks that hold the eye. */
+    --hair-scaffold: 0.09;
+    --hair-structure: 0.4;
+    --hair-anchor: 0.82;
+
+    --grain-mode: multiply;
+    --grain-alpha: 0.055;
+    --vignette-alpha: 0;
+
+    color-scheme: light;
 }
 
-/* No layout element may widen the page: decorative overflow (stripe
-   overshoots, the footer watermark, the planet) paints outside its box,
-   and any real horizontal overflow lets mobile browsers pinch-zoom out
-   past the layout viewport — leaving the fixed canvas covering only part
-   of the screen. `clip` (never `hidden`) avoids creating a scroll
-   container, so position: sticky keeps working. */
-html,
-body {
-    overflow-x: clip;
+/* ── ink ───────────────────────────────────────────────────────────── */
+.ink {
+    --color-ground: #0e0f12;
+    --color-raised: #16171b;
+    --color-type: #e6e5e0;
+    --color-dim: #6e7079;
+    --color-hair: #e6e5e0;
+    --color-blue: #5b8cff;
+    --color-orange: #f2683c;
+
+    /* Light-on-dark hairlines read thinner than dark-on-light at the same
+       opacity, so every tier is nudged up to compensate. */
+    --hair-scaffold: 0.11;
+    --hair-structure: 0.46;
+    --hair-anchor: 0.9;
+
+    --grain-mode: screen;
+    --grain-alpha: 0.05;
+    --vignette-alpha: 0.5;
+
+    color-scheme: dark;
 }
 
-/* ── Solar palette pin ─────────────────────────────────────────────
-   The site authors its own palette rather than inheriting the shared
-   token defaults or a visitor preference. Components must stay
-   token-only — a `dark:` variant would fight this pin. These values are
-   the source of truth for the design language; see apps/web/CLAUDE.md. */
-.solar {
-    /* shadcn plumbing — what the @tin0d0/ui primitives read */
-    --background: #f9e9cb;
-    --foreground: #3b2318;
-    --card: #f2ddb8;
-    --card-foreground: #3b2318;
-    --popover: #f9e9cb;
-    --popover-foreground: #3b2318;
-    --primary: #dd5341;
-    --primary-foreground: #f9e9cb;
-    --secondary: #f2ddb8;
-    --secondary-foreground: #3b2318;
-    --muted: #f2ddb8;
-    --muted-foreground: #7a5e4c;
-    --accent: #68c7c1;
-    --accent-foreground: #3b2318;
-    --border: #764838;
-    --input: #764838;
-    --ring: #dd5341;
-    --radius: 1rem;
+@layer base {
+    html {
+        background-color: var(--color-ground);
+        /* The ground crossfades on toggle instead of hard-cutting. */
+        transition: background-color 420ms cubic-bezier(0.2, 0, 0, 1);
+    }
 
-    /* solar tokens — what our own components read */
-    --color-cream: #f9e9cb;
-    --color-cream-deep: #f2ddb8;
-    --color-coral: #f37d59;
-    --color-red: #dd5341;
-    --color-teal: #68c7c1;
-    --color-brown: #764838;
-    --color-apricot: #faca78;
+    body {
+        font-family: var(--font-sans);
+        color: var(--color-type);
+        letter-spacing: -0.011em;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+    }
 
-    --color-primary: #dd5341;
-    --color-surface: #f9e9cb;
-    --color-surface-container-lowest: #fdf4e2;
-    --color-surface-container-low: #f7e4c2;
-    --color-surface-container: #f2ddb8;
-    --color-surface-container-high: #ecd2a6;
-    --color-on-surface: #3b2318;
-    --color-on-surface-variant: #7a5e4c;
-    --color-outline: #764838;
-    --color-outline-variant: rgb(118 72 56 / 0.25);
+    /* No layout element may widen the page — the diagrams deliberately
+       paint outside their boxes. `clip`, never `hidden`: hidden creates a
+       scroll container and silently kills every position: sticky. */
+    html,
+    body {
+        overflow-x: clip;
+    }
+
+    /* Numbers are instruments. They must not reflow as they tick. */
+    :where(.tabular) {
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: 'tnum' 1;
+    }
+
+    ::selection {
+        background: color-mix(in srgb, var(--color-blue) 22%, transparent);
+    }
+
+    :focus-visible {
+        outline: 1.5px solid var(--color-blue);
+        outline-offset: 3px;
+        border-radius: 2px;
+    }
 }
 
-/* Inside a warm interlude the whole canvas goes brown, so the same
-   components have to read light-on-dark. Scoped rather than a media
-   query: a section opts in with `data-warm class="on-brown"`. */
-.on-brown {
-    --background: #764838;
-    --foreground: #f9e9cb;
-    --card: #633b2d;
-    --card-foreground: #f9e9cb;
-    --muted: #633b2d;
-    --muted-foreground: #d9bfa4;
-    --border: #f9e9cb;
-    --primary: #faca78;
-    --primary-foreground: #3b2318;
-
-    --color-primary: #faca78;
-    --color-surface: #764838;
-    --color-surface-container-lowest: #523024;
-    --color-surface-container-low: #633b2d;
-    --color-surface-container: #6d4232;
-    --color-surface-container-high: #82503d;
-    --color-on-surface: #f9e9cb;
-    --color-on-surface-variant: #d9bfa4;
-    --color-outline: #f9e9cb;
-    --color-outline-variant: rgb(249 233 203 / 0.3);
-}
-
-/* Display type. Archivo's width axis is what makes it read as a poster
-   rather than as a UI font — utilities can't reach a variable font axis,
-   so it lives here as a class. */
 @layer utilities {
-    .type-display {
-        font-family: var(--font-display);
-        font-variation-settings:
-            'wdth' 112,
-            'wght' 800;
-        letter-spacing: -0.03em;
-        line-height: 0.94;
-        text-transform: uppercase;
-    }
-
-    .type-display-wide {
-        font-family: var(--font-display);
-        font-variation-settings:
-            'wdth' 125,
-            'wght' 700;
-        letter-spacing: 0.01em;
-        text-transform: uppercase;
-    }
-
-    /* Small technical labels — the one place the site speaks in mono,
-       so data reads as data against all the poster type. */
+    /* Small technical labels. Lowercase and barely tracked — the site
+       never shouts in spaced capitals. */
     .type-label {
         font-family: var(--font-mono);
-        font-size: 10px;
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
-        font-weight: 500;
+        font-size: 11px;
+        line-height: 1.4;
+        letter-spacing: 0.02em;
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: 'tnum' 1;
+    }
+
+    /* The one voice that is not sans. Used for the hero line, project
+       taglines, and the copy-email confirmation — never for a whole
+       paragraph. */
+    .type-quiet {
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-weight: 400;
+        letter-spacing: -0.005em;
+    }
+
+    /* Hairline underline for text links — sits on the drawing's scaffold
+       tier and lifts to structure on hover, so links belong to the same
+       ink as the diagrams. */
+    .link-hair {
+        text-decoration: underline;
+        text-decoration-thickness: 0.75px;
+        text-underline-offset: 4px;
+        text-decoration-color: color-mix(
+            in srgb,
+            var(--color-hair) 26%,
+            transparent
+        );
+        transition: text-decoration-color 220ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .link-hair:hover {
+        text-decoration-color: var(--color-hair);
+    }
+
+    /* Paper fiber. feTurbulence rather than an image so there is no
+       request and no resolution to get wrong — it tiles at 300px, which
+       is large enough that the eye never finds the repeat. Blend mode
+       flips per scope: multiply darkens the paper, screen lifts the ink. */
+    .grain {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+        opacity: var(--grain-alpha);
+        mix-blend-mode: var(--grain-mode);
+        transition: opacity 420ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    /* Ink only — gives the black somewhere to fall off to, so it reads as
+       a dyed board rather than as #000 backlit by a monitor. */
+    .vignette {
+        background: radial-gradient(
+            120% 90% at 50% 42%,
+            transparent 38%,
+            rgb(0 0 0 / 0.55) 100%
+        );
+        opacity: var(--vignette-alpha);
+        transition: opacity 420ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    /* The three contrast tiers, as classes so a drawn mark never names a
+       colour and every diagram inverts with the scope. */
+    .hair-scaffold {
+        stroke: currentColor;
+        stroke-opacity: var(--hair-scaffold);
+    }
+
+    .hair-structure {
+        stroke: currentColor;
+        stroke-opacity: var(--hair-structure);
+    }
+
+    .hair-anchor {
+        stroke: currentColor;
+        stroke-opacity: var(--hair-anchor);
+    }
+
+    /* The ground toggle's moon terminator. Driven by the scope class
+       rather than by React state, so the button can stay stateless and
+       there is nothing to hydrate. */
+    .ground-terminator {
+        transform-origin: 10px 10px;
+        transition: transform 440ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .ink .ground-terminator {
+        transform: rotate(180deg);
+    }
+
+    /* Hairlines must stay hairlines. Without this every stroke scales
+       with the viewBox, so the hero drawing is a fat 3px sketch on a
+       wide monitor and invisible on a phone. `vector-effect` is not an
+       inherited property, hence the descendant selector rather than
+       setting it once on the <svg>. */
+    .diagram :is(path, circle, ellipse, line, rect, polyline) {
+        vector-effect: non-scaling-stroke;
     }
 }
 
-/* Slow orbital drift for the decorative discs. Transform and opacity
-   only, so the whole layer stays on one compositor layer. */
-@keyframes solar-drift {
+/* The presence dot. Slow enough to read as a heartbeat rather than a
+   notification badge. */
+@keyframes tin-pulse {
     0%,
     100% {
-        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 1;
+        transform: scale(1);
     }
     50% {
-        transform: translate3d(2%, -2.5%, 0) scale(1.05);
+        opacity: 0.45;
+        transform: scale(0.86);
     }
 }
 
-@keyframes solar-spin {
+/* Only the outermost dotted ring of the hero orbit turns, and slowly. */
+@keyframes tin-drift {
     to {
         transform: rotate(360deg);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    [data-solar-animated] {
-        animation: none !important;
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }

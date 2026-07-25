@@ -1,0 +1,50 @@
+name = "tin0d0-gateway"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+
+# No nodejs_compat: the boilerplate needed it for a snowflake util that
+# read process.pid. Session ids are crypto.randomUUID() now, so this
+# worker runs on the bare runtime.
+
+[dev]
+port = 8787
+inspector_port = 9229
+
+[vars]
+GATEWAY_PUBLIC_URL = "ws://localhost:8787"
+ALLOWED_ORIGINS = "http://localhost:3000"
+
+# Two Durable Object classes. `name` is the worker-side binding
+# identifier; `class_name` is the JS class exported from src/index.ts.
+[[durable_objects.bindings]]
+name = "GATEWAY_SESSION"
+class_name = "GatewaySession"
+
+[[durable_objects.bindings]]
+name = "VISITOR_ROOM"
+class_name = "VisitorRoom"
+
+# Cloudflare requires a migration whenever a DO class is introduced or
+# renamed. Add a new [[migrations]] block (v2, v3, …) when they change.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GatewaySession", "VisitorRoom"]
+
+[env.prod]
+name = "tin0d0-gateway-prod"
+
+[env.prod.vars]
+GATEWAY_PUBLIC_URL = "wss://gateway.tin0d0.com"
+ALLOWED_ORIGINS = "https://tin0d0.com,https://www.tin0d0.com"
+
+[[env.prod.routes]]
+pattern = "gateway.tin0d0.com"
+custom_domain = true
+
+[[env.prod.durable_objects.bindings]]
+name = "GATEWAY_SESSION"
+class_name = "GatewaySession"
+
+[[env.prod.durable_objects.bindings]]
+name = "VISITOR_ROOM"
+class_name = "VisitorRoom"

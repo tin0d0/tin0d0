@@ -1,72 +1,51 @@
-/* The tools section. `orbit` picks which ring a tool rides — 0 is the
-   inner (close, used daily) ring, 1 the outer. */
+/* What I reach for. A flat list — the old version split these across two
+   orbiting rings, which was decoration pretending to be information. */
 
 export type Tool = {
     name: string;
     kind: string;
     note: string;
-    orbit: 0 | 1;
 };
 
 export const tools: readonly Tool[] = [
     {
-        name: 'TypeScript',
-        kind: 'Language',
-        note: 'Strict, no any, most days.',
-        orbit: 0,
+        name: 'typescript',
+        kind: 'language',
+        note: 'strict, no any, most days.',
     },
     {
-        name: 'C++',
-        kind: 'Language',
-        note: 'When it has to be fast and close to the metal.',
-        orbit: 0,
+        name: 'react',
+        kind: 'interface',
+        note: 'with as little state as i can get away with.',
     },
     {
-        name: 'Rust',
-        kind: 'Language',
-        note: 'When it has to be fast and I want to sleep at night.',
-        orbit: 0,
+        name: 'cloudflare',
+        kind: 'runtime',
+        note: 'workers everywhere. no cold starts, global by default.',
     },
     {
-        name: 'Python',
-        kind: 'Language',
-        note: 'Scripts, data, anything I want working in ten minutes.',
-        orbit: 0,
+        name: 'postgres',
+        kind: 'data',
+        note: 'no orm. the sql is the interesting part.',
     },
     {
-        name: 'React',
-        kind: 'Interface',
-        note: 'With as little state as I can get away with.',
-        orbit: 1,
+        name: 'rust',
+        kind: 'language',
+        note: 'when it has to be fast and i want to sleep at night.',
     },
     {
-        name: 'Cloudflare',
-        kind: 'Runtime',
-        note: 'Workers everywhere. No cold starts, global by default.',
-        orbit: 1,
+        name: 'c++',
+        kind: 'language',
+        note: 'when it has to be fast and close to the metal.',
     },
     {
-        name: 'Postgres',
-        kind: 'Data',
-        note: 'No ORM. The SQL is the interesting part.',
-        orbit: 1,
+        name: 'python',
+        kind: 'language',
+        note: 'scripts, data, anything i want working in ten minutes.',
     },
     {
-        name: 'Redis',
-        kind: 'Data',
-        note: 'Caches, queues, and anything that should not touch disk.',
-        orbit: 1,
-    },
-    {
-        name: 'Kafka',
-        kind: 'Data',
-        note: 'When events need a log rather than a delivery.',
-        orbit: 1,
-    },
-    {
-        name: 'Tailwind',
-        kind: 'Styling',
-        note: 'Tokens first, arbitrary values when the design earns it.',
-        orbit: 1,
+        name: 'tailwind',
+        kind: 'styling',
+        note: 'tokens first, arbitrary values when the design earns it.',
     },
 ] as const;

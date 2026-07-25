@@ -1,0 +1,8 @@
+# Local overrides for `wrangler dev`. Copy to `.dev.vars` (gitignored)
+# and edit. Anything here wins over the [vars] block in wrangler.toml.
+#
+# ALLOWED_ORIGINS is the WebSocket upgrade allowlist. wrangler.toml
+# defaults it to the site's dev port; add another entry here if you are
+# running the site somewhere else (a busy port 3000, a LAN address you
+# are testing a phone against).
+ALLOWED_ORIGINS=http://localhost:3000,http://localhost:3100
