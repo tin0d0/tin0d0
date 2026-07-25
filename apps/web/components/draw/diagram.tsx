@@ -32,7 +32,19 @@ export const Diagram = ({
         viewBox={viewBox}
         preserveAspectRatio={preserveAspectRatio}
         fill="none"
-        className={cn('diagram text-hair', className)}
+        // Browsers give the outer <svg> `overflow: hidden` by default,
+        // so anything drawn outside the viewBox is silently cropped. The
+        // hero orbit's tick collar sits at radius 372 from a centre only
+        // 320 from the top edge, so its top and right were being sliced
+        // off and the rings read as unfinished.
+        //
+        // Letting it paint outside is the right fix here rather than
+        // enlarging the viewBox: the geometry stays exactly as composed,
+        // and a drawing that spills past its box is the intent
+        // everywhere on this site. Every diagram is decoration and
+        // pointer-events-none, so nothing can be covered that matters —
+        // and the copy carries `z-10` where the two overlap.
+        className={cn('diagram overflow-visible text-hair', className)}
     >
         {children}
     </svg>

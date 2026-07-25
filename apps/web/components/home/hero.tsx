@@ -29,7 +29,10 @@ export const Hero = () => (
             <Orbit className="h-auto w-full" />
         </div>
 
-        <div className="relative max-w-xl">
+        {/* `z-10` keeps the copy above the mobile drawing. The orbit
+            block below is a later sibling, so without it the spilling
+            hairlines would paint over this text rather than behind it. */}
+        <div className="relative z-10 max-w-xl">
             <p className="type-label text-dim">{site.role}</p>
 
             <h1 className="mt-5 text-[clamp(2.1rem,6vw,3.1rem)] leading-[1.06] font-medium tracking-[-0.035em]">
@@ -72,11 +75,19 @@ export const Hero = () => (
             and holding 165% all the way to `lg` would render it at ~1.17
             on a tablet, where the rings stop fitting entirely.
 
-            `overflow-clip`, never `hidden`: hidden would create a scroll
-            container. */}
+            The box does NOT clip. The oversized svg spills roughly 80px
+            above and below it, over the copy and into the next section,
+            so the rings read as whole instead of ending at a hard edge.
+            The spill costs no layout height — an absolute box cannot
+            push anything down — so the spacing above and below is
+            unaffected.
+
+            Horizontal spill is still caught by `overflow-x: clip` on
+            <html>, which is what keeps a wide drawing from letting mobile
+            browsers pinch-zoom out past the layout viewport. */}
         <div
             aria-hidden
-            className="pointer-events-none relative -mx-5 mt-10 h-64 overflow-clip sm:-mx-8 sm:h-80 lg:hidden"
+            className="pointer-events-none relative -mx-5 mt-10 h-64 sm:-mx-8 sm:h-80 lg:hidden"
         >
             <Orbit
                 className="absolute top-1/2 left-1/2 h-[165%] w-[165%] -translate-x-1/2 -translate-y-1/2 sm:h-[125%] sm:w-[125%]"
