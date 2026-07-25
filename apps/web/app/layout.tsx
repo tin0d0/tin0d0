@@ -77,12 +77,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-    // Two grounds now, so the browser chrome has to be told about both
-    // or it stays cream-coloured against an ink page.
-    themeColor: [
-        { media: '(prefers-color-scheme: light)', color: '#f1eee7' },
-        { media: '(prefers-color-scheme: dark)', color: '#0e0f12' },
-    ],
+    // Paper, unconditionally. A prefers-color-scheme pair would key off
+    // the OS rather than off the scope class the site actually uses —
+    // and since everyone now lands on paper regardless of their OS, a
+    // dark-mode visitor would get ink-coloured browser chrome wrapped
+    // around a cream page.
+    themeColor: '#f1eee7',
     width: 'device-width',
     initialScale: 1,
 };

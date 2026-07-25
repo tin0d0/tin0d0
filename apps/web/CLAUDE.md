@@ -27,10 +27,21 @@ lines left visible.
 
 ### Two grounds, equal status
 
-`.paper` (`#f1eee7`) and `.ink` (`#0e0f12`) are two modes of the same
-design, not a light theme with a dark afterthought. The scope class
-lives on `<html>`, stamped before first paint by `THEME_SCRIPT` in
-`lib/theme.ts`.
+`.paper` and `.ink` are two modes of the same design, not a light theme
+with a dark afterthought. The scope class lives on `<html>`, stamped
+before first paint by `THEME_SCRIPT` in `lib/theme.ts`.
+
+**Paper is the default for everyone.** `prefers-color-scheme` is
+deliberately not consulted — the site has an intended look, and a
+visitor whose OS is in dark mode should still land on the paper it was
+designed as. Ink is chosen from the toggle, and that choice persists.
+`viewport.themeColor` is a single value for the same reason: a media
+pair keys off the OS rather than off the scope class, so a dark-mode
+visitor would get ink-coloured browser chrome around a cream page.
+
+The paper ground token is `#f7f4ee`, **lighter than the cream you
+actually see** — the grain multiplies over it. Move one and move the
+other.
 
 - `<html suppressHydrationWarning>` is **required** in `layout.tsx` — the
   script adds a class the server did not render, so the two markups are

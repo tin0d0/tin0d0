@@ -37,10 +37,11 @@ export const bio = {
     ],
 } as const;
 
+/* One row, on purpose. "now" answers what I am doing at this moment,
+   and a list of several things is a portfolio, not an answer. Everything
+   else lives under `previously` or on the shelf. */
 export const now: readonly Row[] = [
-    { what: 'local universe', role: 'founder & ceo', when: '2022' },
     { what: 'demotek', role: 'founder & ceo', when: '2026' },
-    { what: 'detroit, michigan', role: 'still here', when: 'always' },
 ] as const;
 
 /* TODO(tino): add the years. The roles are yours; the dates are still

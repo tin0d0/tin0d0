@@ -1,36 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
-
-import {
-    applyGround,
-    hasStoredGround,
-    readGround,
-    writeGround,
-} from '@/lib/theme';
-
-/* Keeps following the system until the visitor overrides it.
-
-   The inline head script picks the ground once, before first paint. That
-   alone means a page open across a macOS sunset auto-switch — or anyone
-   flipping appearance in another window — sits on the wrong ground until
-   a reload. Following live keeps "defaults to your system" true for as
-   long as the visitor has not said otherwise.
-
-   `applyGround` rather than `writeGround` on purpose: following the
-   system must not record a preference, or the first sunset would
-   silently pin the site forever. */
-const useFollowSystemGround = () => {
-    useEffect(() => {
-        const query = window.matchMedia('(prefers-color-scheme: dark)');
-        const follow = () => {
-            if (hasStoredGround()) return;
-            applyGround(query.matches ? 'ink' : 'paper');
-        };
-        query.addEventListener('change', follow);
-        return () => query.removeEventListener('change', follow);
-    }, []);
-};
+import { readGround, writeGround } from '@/lib/theme';
 
 /* Paper ⇄ ink.
 
@@ -40,10 +10,12 @@ const useFollowSystemGround = () => {
    mismatch, no flash, no state to sync. The button only ever writes.
 
    The label is written to be true in both directions for the same
-   reason: a label that changed with the theme would need state. */
-export const GroundToggle = () => {
-    useFollowSystemGround();
+   reason: a label that changed with the theme would need state.
 
+   Paper is the default for everyone and the system's colour-scheme is
+   not consulted, so this button is the ONLY way the ground ever
+   changes. */
+export const GroundToggle = () => {
     return (
         <button
             type="button"
