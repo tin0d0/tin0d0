@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 import { Convergence } from '@/components/draw/convergence';
+import { ConvergenceStack } from '@/components/draw/convergence-stack';
 import { Marker } from '@/components/draw/marker';
 import { projects } from '@/content/projects';
 import { ProjectStatus, statusLabel } from '@/content/types';
@@ -30,6 +31,10 @@ export const Things = () => {
                 things i have built
             </h2>
 
+            {/* Two framings of the same event. The landscape one links
+                its curves to the rows on hover; the portrait one is for
+                phones, where there is no hover to link and no width for
+                five curves to separate across. Never both at once. */}
             <div
                 aria-hidden
                 className="pointer-events-none mt-10 hidden lg:block"
@@ -37,6 +42,16 @@ export const Things = () => {
                 <Convergence
                     count={projects.length}
                     active={active}
+                    className="h-auto w-full"
+                />
+            </div>
+
+            <div
+                aria-hidden
+                className="pointer-events-none mx-auto mt-10 max-w-sm lg:hidden"
+            >
+                <ConvergenceStack
+                    count={projects.length}
                     className="h-auto w-full"
                 />
             </div>

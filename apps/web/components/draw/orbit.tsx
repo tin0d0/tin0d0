@@ -51,7 +51,16 @@ const TRAIL = sampleCubic(
 );
 const TRAIL_TAIL = TRAIL.slice(28);
 
-export const Orbit = ({ className }: { className?: string }) => {
+export const Orbit = ({
+    className,
+    // `slice` lets a caller crop the drawing into a short box instead of
+    // letterboxing it — which is how the phone hero shows the core of
+    // the orbit at a readable size without eating 450px of screen.
+    preserveAspectRatio,
+}: {
+    className?: string;
+    preserveAspectRatio?: string;
+}) => {
     const reduced = useReducedMotion();
 
     // Reduced motion gets the finished drawing, not a frozen half-drawn
@@ -78,7 +87,11 @@ export const Orbit = ({ className }: { className?: string }) => {
               };
 
     return (
-        <Diagram viewBox="0 0 900 700" className={className}>
+        <Diagram
+            viewBox="0 0 900 700"
+            className={className}
+            preserveAspectRatio={preserveAspectRatio}
+        >
             {/* Construction: the horizon the whole system is tilted
                 against. Struck first, in every sense. */}
             <line

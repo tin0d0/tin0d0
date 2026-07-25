@@ -1,6 +1,7 @@
 'use client';
 
 import { Convergence } from '@/components/draw/convergence';
+import { ConvergenceStack } from '@/components/draw/convergence-stack';
 
 /* The shelf diagram again, on a project page, with this project's curve
    already raised.
@@ -10,8 +11,8 @@ import { Convergence } from '@/components/draw/convergence';
    they were looking at follows them here with their line lit. A
    different diagram would break that thread.
 
-   Hidden below `sm` — at phone width the curves collapse into a smudge
-   and carry nothing. */
+   Both framings, same as the home page — the portrait one so a phone
+   gets the drawing too rather than a page of unbroken text. */
 export const WorkTrace = ({
     curve,
     count,
@@ -21,11 +22,16 @@ export const WorkTrace = ({
     count: number;
     className?: string;
 }) => (
-    <div aria-hidden className={`hidden sm:block ${className ?? ''}`}>
+    <div aria-hidden className={className}>
         <Convergence
             count={count}
             active={curve}
-            className="h-auto w-full opacity-90"
+            className="hidden h-auto w-full opacity-90 lg:block"
+        />
+        <ConvergenceStack
+            count={count}
+            active={curve}
+            className="mx-auto h-auto w-full max-w-sm opacity-90 lg:hidden"
         />
     </div>
 );

@@ -41,5 +41,24 @@ export const Hero = () => (
                 ))}
             </div>
         </div>
+
+        {/* The phone framing. The drawing is the site's identity, so
+            hiding it below `lg` left small screens as a plain list of
+            text — which is most visitors seeing none of it.
+
+            It sits below the copy rather than behind it (no legibility
+            risk to manage) and bleeds the full width of the viewport,
+            cancelling the page gutter. `slice` crops the landscape
+            drawing into a short box instead of letterboxing it, so the
+            core reads at a useful size without costing 450px of screen. */}
+        <div
+            aria-hidden
+            className="pointer-events-none relative -mx-5 mt-14 h-56 sm:-mx-8 sm:h-72 lg:hidden"
+        >
+            <Orbit
+                className="absolute inset-0 h-full w-full"
+                preserveAspectRatio="xMidYMid slice"
+            />
+        </div>
     </section>
 );
