@@ -13,21 +13,8 @@ import { Diagram, radialTicks, sampleCubic } from '@/components/draw/diagram';
    what sells the perspective — parallel ellipses look like a target, not
    an orbit. */
 
-/* The viewBox has to clear the OUTER TICK COLLAR, not just the rings.
-
-   That collar sits at radius 372 — further out than anything else here —
-   so a box sized to the widest ellipse (half-width 302) silently crops
-   its top and right. SVG clips to the viewBox, so the ticks simply
-   vanished on that side and read as an unfinished drawing.
-
-   Everything is measured from the centre, so the rule is: the box must
-   be at least CX + 372 wide and CY + 372 tall, with the same clearance
-   below and left. Move the centre or the collar and re-check both. */
 const CX = 560;
-const CY = 380;
-const VIEW_W = 960;
-const VIEW_H = 780;
-const COLLAR_R = 372;
+const CY = 320;
 const EASE = [0.2, 0, 0, 1] as const;
 
 type Ring = {
@@ -49,20 +36,16 @@ const RINGS: Ring[] = [
 // The collar around the core, and the sparse marks outside everything —
 // the two details that make it read as measured rather than drawn.
 const COLLAR = radialTicks(CX, CY, 30, 38, 44);
-const OUTER = radialTicks(CX, CY, COLLAR_R - 20, COLLAR_R, 14, 0.22);
+const OUTER = radialTicks(CX, CY, 352, 372, 14, 0.22);
 
 // A body falling in from the lower left. Sampled rather than dashed so
 // the spacing can accelerate: sparse and small out at the edge, tight and
 // solid by the time it reaches the rings.
-//
-// It starts outside the box on purpose — a trajectory that begins at the
-// frame edge looks like it was drawn to fit, not like it came from
-// somewhere. That crop is intentional; the collar's was not.
 const TRAIL = sampleCubic(
-    [-80, CY + 380],
-    [180, CY + 340],
-    [330, CY + 150],
-    [478, CY + 52],
+    [-80, 700],
+    [180, 660],
+    [330, 470],
+    [478, 372],
     42,
     0.62,
 );
@@ -105,7 +88,7 @@ export const Orbit = ({
 
     return (
         <Diagram
-            viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+            viewBox="0 0 900 700"
             className={className}
             preserveAspectRatio={preserveAspectRatio}
         >
@@ -113,9 +96,9 @@ export const Orbit = ({
                 against. Struck first, in every sense. */}
             <line
                 className="hair-scaffold"
-                x1="40"
+                x1="60"
                 y1={CY + 96}
-                x2={VIEW_W - 40}
+                x2="880"
                 y2={CY - 96}
                 strokeWidth="0.75"
             />

@@ -94,6 +94,17 @@ const RowList = ({ rows }: { rows: readonly Row[] }) => (
    79px wide against a 64px column — which is why it kept reading as
    too small however it was tuned. A round mark does not have that
    problem.) */
+/* Horizontal nudge, in px, applied to the mask position.
+
+   The insignia's chevron sticks out further left than the disc does, so
+   aligning its bounding box flush left leaves the DISC — the part that
+   actually reads as the logo — sitting indented next to the G and the
+   helmet. Two pixels of overhang past the column edge puts the disc back
+   on the same line as the others. */
+const LOGO_NUDGE: Record<string, string> = {
+    'nasa.png': '-2px',
+};
+
 const LOGO_HEIGHT: Record<string, string> = {
     'google.svg': 'h-[22px]',
     // Like NASA's, the helmet's bounding box is taller than the shape
@@ -121,8 +132,8 @@ const Logo = ({ file, name }: { file: string; name: string }) => (
         style={{
             maskImage: `url(/logos/${file})`,
             WebkitMaskImage: `url(/logos/${file})`,
-            maskPosition: 'left center',
-            WebkitMaskPosition: 'left center',
+            maskPosition: `${LOGO_NUDGE[file] ?? '0px'} center`,
+            WebkitMaskPosition: `${LOGO_NUDGE[file] ?? '0px'} center`,
         }}
     />
 );
