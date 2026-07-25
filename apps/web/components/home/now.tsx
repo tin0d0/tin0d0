@@ -35,7 +35,7 @@ const RowList = ({ rows }: { rows: readonly Row[] }) => (
 
                     Fixed width even when empty, so a row with neither
                     still lines up. */}
-                <span className="flex h-5 w-16 shrink-0 items-center">
+                <span className="flex h-6 w-16 shrink-0 items-center">
                     {row.logo ? (
                         <Logo file={row.logo} name={row.what} />
                     ) : (
@@ -58,23 +58,25 @@ const RowList = ({ rows }: { rows: readonly Row[] }) => (
 
    Marks in a uniform box do not look the same size, because
    `mask-size: contain` fits the LONGEST side: NASA's worm is 3.6:1, so
-   it would fill the width and read as a thin smear, while Google's
-   near-square glyph would fill the height and read as a boulder. Equal
-   bounding boxes are not equal marks.
+   it fills the width and reads as a thin smear, while Google's
+   near-square glyph fills the height and reads as a boulder. Equal
+   bounding boxes are not equal marks — the height has to be set per
+   mark.
 
-   These heights are derived, not eyeballed. Each mark's ink coverage
-   and aspect were measured (google 0.39 at 0.97:1, helmet 0.52 at
-   0.86:1, worm 0.54 at 3.58:1), then sized so the INK AREA matches —
-   which is what the eye actually reads as "same size".
+   The two GLYPHS are matched on height, because that is how the eye
+   compares two things of roughly the same proportion. Strict ink-area
+   matching was tried first and is wrong here: it shrank the helmet
+   below the G for a difference nobody perceives, and it put the worm at
+   8px, which read as an afterthought.
 
-   Pure equal-area alone puts the worm at 8px, which is too timid next
-   to an 18px glyph; pure equal-height puts it at 18px, which is far too
-   loud. These are the geometric mean of the two, the usual compromise
-   when a wordmark and a glyph have to sit in one lockup. */
+   The WORDMARK is the only one that gets reduced, because at equal
+   height a 3.6:1 mark is three times the ink of a glyph and takes over
+   the column. Sixteen against twenty-two is the compromise that lets it
+   stay legible without dominating. */
 const LOGO_HEIGHT: Record<string, string> = {
-    'google.svg': 'h-[18px]',
-    'michigan-state.png': 'h-[17px]',
-    'nasa.svg': 'h-[12px]',
+    'google.svg': 'h-[22px]',
+    'michigan-state.png': 'h-[22px]',
+    'nasa.svg': 'h-[16px]',
 };
 
 /* The mark stands in the date column, and the name still sits in the
@@ -88,8 +90,8 @@ const Logo = ({ file, name }: { file: string; name: string }) => (
     <span
         aria-hidden
         title={name}
-        className={`logo-mask w-14 shrink-0 text-dim transition-colors duration-300 group-hover:text-type ${
-            LOGO_HEIGHT[file] ?? 'h-[18px]'
+        className={`logo-mask w-16 shrink-0 text-dim transition-colors duration-300 group-hover:text-type ${
+            LOGO_HEIGHT[file] ?? 'h-[22px]'
         }`}
         style={{
             maskImage: `url(/logos/${file})`,
