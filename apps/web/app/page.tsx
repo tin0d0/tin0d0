@@ -1,9 +1,11 @@
 import { Hello } from '@/components/home/hello';
 import { Hero } from '@/components/home/hero';
 import { Now } from '@/components/home/now';
+import { Papers } from '@/components/home/papers';
 import { Things } from '@/components/home/things';
 import { Tools } from '@/components/home/tools';
 import { Shell } from '@/components/shell';
+import { doiUrl, papers } from '@/content/papers';
 import { projects } from '@/content/projects';
 import { site } from '@/content/site';
 import { socials } from '@/content/socials';
@@ -32,6 +34,15 @@ const jsonLd = {
             description: site.description,
             publisher: { '@id': `${site.url}#person` },
         },
+        ...papers.map((paper) => ({
+            '@type': 'ScholarlyArticle',
+            '@id': doiUrl(paper.doi),
+            headline: paper.title,
+            datePublished: paper.published,
+            url: doiUrl(paper.doi),
+            sameAs: `${site.url}/papers/${paper.pdf}`,
+            author: { '@id': `${site.url}#person` },
+        })),
     ],
 };
 
@@ -45,6 +56,7 @@ const Home = () => (
             <Hero />
             <Now />
             <Things />
+            <Papers />
             <Tools />
             <Hello />
         </Shell>

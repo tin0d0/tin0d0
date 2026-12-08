@@ -6,7 +6,7 @@
    `.marker-glyph` in globals.css) — a small acknowledgement that the
    heading is a live thing and not a printed label. The parent heading
    has to carry `group/section` for that to fire. */
-export const Marker = ({ kind }: { kind: 'dot' | 'arc' | 'cross' }) => (
+export const Marker = ({ kind }: { kind: 'dot' | 'arc' | 'cross' | 'page' }) => (
     <svg
         aria-hidden
         viewBox="0 0 12 12"
@@ -56,6 +56,32 @@ export const Marker = ({ kind }: { kind: 'dot' | 'arc' | 'cross' }) => (
                     y1="6"
                     x2="11"
                     y2="6"
+                    strokeWidth="0.75"
+                />
+            </>
+        )}
+        {kind === 'page' && (
+            <>
+                <path
+                    className="hair-structure marker-glyph"
+                    d="M2.5 1 H7.5 L9.5 3 V11 H2.5 Z"
+                    strokeWidth="0.75"
+                    strokeLinejoin="round"
+                />
+                <line
+                    className="hair-structure marker-glyph"
+                    x1="4.25"
+                    y1="6"
+                    x2="7.75"
+                    y2="6"
+                    strokeWidth="0.75"
+                />
+                <line
+                    className="hair-structure marker-glyph"
+                    x1="4.25"
+                    y1="8.25"
+                    x2="7.75"
+                    y2="8.25"
                     strokeWidth="0.75"
                 />
             </>
